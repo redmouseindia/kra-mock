@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI Performance Management System</title>
+    <style>
+        :root {
+            --primary: #4fc4ba;
+            --primary-light: #6dd1c8;
+            --secondary: #387db6;
+            --secondary-light: #4a8bc4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-300) transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+            border-right: 1px solid var(--gray-700);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar.collapsed {
+            width: 64px;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px 20px;
+            border-bottom: 1px solid var(--gray-700);
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed .sidebar-header h1 {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .header-icon {
+            display: block;
+            font-size: 2rem;
+            margin-bottom: 12px;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed .header-icon {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: fixed;
+            top: 120px;
+            left: 24px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            padding: 0 20px 8px;
+            font-weight: 600;
+            color: var(--gray-400);
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed .nav-section-title {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--gray-300);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            margin: 2px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border-left-color: white;
+            box-shadow: 0 4px 12px rgba(79, 196, 186, 0.3);
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .nav-text {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        /* Tooltip for collapsed sidebar */
+        .nav-tooltip {
+            position: absolute;
+            left: 70px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1002;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tooltip::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-right: 4px solid rgba(0, 0, 0, 0.8);
+        }
+
+        .sidebar.collapsed .nav-item:hover .nav-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 0;
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 999;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header.sidebar-collapsed {
+            left: 64px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            line-height: 1.2;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            line-height: 1.2;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Modern Announcement Ticker Styles */
+        .announcement-ticker {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(79, 196, 186, 0.1), rgba(56, 125, 182, 0.1));
+            border: 1px solid rgba(79, 196, 186, 0.2);
+            border-radius: 12px;
+            padding: 8px 16px;
+            flex: 1;
+            min-width: 0;
+            max-width: none;
+            overflow: hidden;
+            position: relative;
+            margin-right: 20px;
+        }
+
+        .ticker-icon {
+            font-size: 1.2rem;
+            color: var(--primary);
+            flex-shrink: 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .ticker-container {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticker-track {
+            display: flex;
+            transition: transform 0.5s ease;
+            animation: tickerScroll 20s linear infinite;
+        }
+
+        .ticker-track.paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 16px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: max-content;
+        }
+
+        .ticker-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-badge.important {
+            background: var(--danger);
+        }
+
+        .ticker-badge.update {
+            background: var(--warning);
+        }
+
+        .ticker-badge.reminder {
+            background: var(--success);
+        }
+
+        .ticker-badge.system {
+            background: var(--gray-600);
+        }
+
+        .ticker-text {
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .ticker-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ticker-pause {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            color: var(--gray-600);
+        }
+
+        .ticker-pause:hover {
+            background: rgba(79, 196, 186, 0.1);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .ticker-pause.playing {
+            color: var(--primary);
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 70px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: calc(100vh - 70px);
+        }
+
+        .main-content.sidebar-collapsed {
+            margin-left: 64px;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+            padding: 24px 0;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+
+        .page-description {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .header {
+                left: 0;
+                padding: 0 16px;
+            }
+
+            .header-title {
+                font-size: 1.25rem;
+            }
+
+            .header-user {
+                padding: 6px 12px;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .logout-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .logout-btn span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                left: 16px;
+                top: 100px;
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: var(--gray-500);
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-300);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Welcome Page */
+        .welcome-container {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            margin-bottom: 24px;
+            color: var(--primary);
+        }
+
+        .welcome-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 16px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: 32px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+
+        .feature-description {
+            color: var(--gray-600);
+            line-height: 1.6;
+        }
+
+
+
+        /* Access Denied Styles */
+        .access-denied {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .access-denied-icon {
+            font-size: 4rem;
+            margin-bottom: 24px;
+        }
+
+        .access-denied-title {
+            color: var(--danger);
+            margin-bottom: 16px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .access-denied-message {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .access-denied-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .access-denied-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 196, 186, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="header-icon">📊</div>
+            <h1>KPI System</h1>
+        </div>
+        
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle Sidebar">
+            ◀
+        </button>
+
+        <div class="nav-menu">
+            <!-- Dashboard Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Dashboard</div>
+                <a href="#" class="nav-item active" onclick="loadPage('dashboard', this)">
+                    <i>📊</i>
+                    <span class="nav-text">Performance Dashboard</span>
+                    <div class="nav-tooltip">Performance Dashboard</div>
+                </a>
+            </div>
+
+            <!-- Employee Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Employee</div>
+                <a href="#" class="nav-item" onclick="loadPage('employee-entry', this)">
+                    <i>📝</i>
+                    <span class="nav-text">KPI Entry</span>
+                    <div class="nav-tooltip">KPI Entry</div>
+                </a>
+            </div>
+
+            <!-- Manager Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Manager</div>
+                <a href="#" class="nav-item" onclick="loadPage('manager-review', this)">
+                    <i>👥</i>
+                    <span class="nav-text">Review & Approve</span>
+                    <div class="nav-tooltip">Review & Approve</div>
+                </a>
+            </div>
+
+            <!-- Admin Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Administration</div>
+                <a href="#" class="nav-item" onclick="loadPage('admin-kpi', this)">
+                    <i>⚙️</i>
+                    <span class="nav-text">KPI Management</span>
+                    <div class="nav-tooltip">KPI Management</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('admin-profiles', this)">
+                    <i>🎭</i>
+                    <span class="nav-text">Performance Profiles</span>
+                    <div class="nav-tooltip">Performance Profiles</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('payouts', this)">
+                    <i>💰</i>
+                    <span class="nav-text">Payouts</span>
+                    <div class="nav-tooltip">Payouts</div>
+                </a>
+            </div>
+
+            <!-- Tools Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Tools</div>
+                <a href="#" class="nav-item" onclick="loadPage('calculator', this)">
+                    <i>🧮</i>
+                    <span class="nav-text">KPI Calculator</span>
+                    <div class="nav-tooltip">KPI Calculator</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('reports', this)">
+                    <i>📈</i>
+                    <span class="nav-text">Reports & Analytics</span>
+                    <div class="nav-tooltip">Reports & Analytics</div>
+                </a>
+            </div>
+
+            <!-- Documentation Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Documentation</div>
+                <a href="#" class="nav-item" onclick="loadPage('primary-tables', this)">
+                    <i>🗄️</i>
+                    <span class="nav-text">Primary Tables</span>
+                    <div class="nav-tooltip">Primary Tables</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('supporting-tables', this)">
+                    <i>📋</i>
+                    <span class="nav-text">Supporting Tables</span>
+                    <div class="nav-tooltip">Supporting Tables</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('db-objects', this)">
+                    <i>🔧</i>
+                    <span class="nav-text">Database Objects</span>
+                    <div class="nav-tooltip">Database Objects</div>
+                </a>
+                <a href="#" class="nav-item" onclick="loadPage('api-endpoints', this)">
+                    <i>🔌</i>
+                    <span class="nav-text">API Endpoints</span>
+                    <div class="nav-tooltip">API Endpoints</div>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="header-left">
+            <div class="announcement-ticker">
+                <div class="ticker-icon">📢</div>
+                <div class="ticker-container">
+                    <div class="ticker-track" id="tickerTrack">
+                        <div class="ticker-item">
+                            <span class="ticker-badge">Important</span>
+                            <span class="ticker-text">Q3 KPI submissions deadline: October 31st, 2024</span>
+                        </div>
+                        <div class="ticker-item">
+                            <span class="ticker-badge">Update</span>
+                            <span class="ticker-text">New PLIP scoring system will be effective from November 1st</span>
+                        </div>
+                        <div class="ticker-item">
+                            <span class="ticker-badge">Reminder</span>
+                            <span class="ticker-text">Variable pay calculations will be processed on November 15th</span>
+                        </div>
+                        <div class="ticker-item">
+                            <span class="ticker-badge">System</span>
+                            <span class="ticker-text">Scheduled maintenance: Sunday, November 3rd, 2:00 AM - 4:00 AM</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ticker-controls">
+                    <button class="ticker-pause" id="tickerPause" onclick="toggleTicker()">⏸️</button>
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="header-user" id="headerUser">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <div class="user-name" id="headerUserName">Loading...</div>
+                    <div class="user-role" id="headerUserRole">Loading...</div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <span>🚪</span>
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <div class="page-content">
+            <!-- Welcome Page (Default) -->
+            <div id="welcome-page" class="page">
+                <div class="welcome-container">
+                    <div class="welcome-icon">🚀</div>
+                    <h1 class="welcome-title">Welcome to KPI Performance Management System</h1>
+                    <p class="welcome-subtitle">Streamline your performance management with our comprehensive KPI tracking and variable pay system</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3 class="feature-title">Performance Dashboard</h3>
+                            <p class="feature-description">Monitor your KPI performance with real-time dashboards for employees, managers, and administrators.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📝</div>
+                            <h3 class="feature-title">KPI Entry & Review</h3>
+                            <p class="feature-description">Easy KPI data entry for employees with comprehensive review workflow for managers.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">💰</div>
+                            <h3 class="feature-title">Variable Pay Management</h3>
+                            <p class="feature-description">Automated variable pay calculations based on KPI performance with flexible payout scheduling.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⚙️</div>
+                            <h3 class="feature-title">System Administration</h3>
+                            <p class="feature-description">Complete administrative control over KPI configurations, performance profiles, and system settings.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🧮</div>
+                            <h3 class="feature-title">KPI Calculator</h3>
+                            <p class="feature-description">Interactive calculator to understand KPI scoring, PLIP calculations, and variable pay computation.</p>
+                        </div>
+                                             <div class="feature-card">
+                         <div class="feature-icon">📈</div>
+                         <h3 class="feature-title">Reports & Analytics</h3>
+                         <p class="feature-description">Comprehensive reporting and analytics for performance insights and decision making.</p>
+                     </div>
+                 </div>
+                 
+                                   <div style="margin-top: 40px; padding: 20px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                      <h3 style="margin-bottom: 16px; color: white;">💡 How to Use This Website</h3>
+                      <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.6; margin-bottom: 12px;">
+                          <strong>Navigation:</strong> Use the sidebar on the left to navigate between different sections. Each section will load in the main content area on the right.
+                      </p>
+                      <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.6; margin-bottom: 12px;">
+                          <strong>Sidebar Toggle:</strong> Click the ◀ button or press <kbd style="background: rgba(255, 255, 255, 0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.8em;">Ctrl+B</kbd> to collapse/expand the sidebar.
+                      </p>
+                      <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.6;">
+                          <strong>Quick Access:</strong> All individual files are also available in the "External Links" section of the main index.html page for opening in new tabs.
+                      </p>
+                  </div>
+             </div>
+            </div>
+
+            <!-- Other pages will be loaded here -->
+            <div id="dashboard-page" class="page" style="display: none;">
+                <div class="loading">Loading Dashboard...</div>
+            </div>
+
+            <div id="employee-entry-page" class="page" style="display: none;">
+                <div class="loading">Loading KPI Entry...</div>
+            </div>
+
+            <div id="manager-review-page" class="page" style="display: none;">
+                <div class="loading">Loading Manager Review...</div>
+            </div>
+
+            <div id="admin-kpi-page" class="page" style="display: none;">
+                <div class="loading">Loading KPI Management...</div>
+            </div>
+
+            <div id="admin-profiles-page" class="page" style="display: none;">
+                <div class="loading">Loading Performance Profiles...</div>
+            </div>
+
+            <div id="payouts-page" class="page" style="display: none;">
+                <div class="loading">Loading Payouts...</div>
+            </div>
+
+            <div id="calculator-page" class="page" style="display: none;">
+                <div class="loading">Loading KPI Calculator...</div>
+            </div>
+
+            <div id="reports-page" class="page" style="display: none;">
+                <div class="loading">Loading Reports...</div>
+            </div>
+
+            <div id="primary-tables-page" class="page" style="display: none;">
+                <div class="loading">Loading Primary Tables...</div>
+            </div>
+
+            <div id="supporting-tables-page" class="page" style="display: none;">
+                <div class="loading">Loading Supporting Tables...</div>
+            </div>
+
+            <div id="db-objects-page" class="page" style="display: none;">
+                <div class="loading">Loading Database Objects...</div>
+            </div>
+
+            <div id="api-endpoints-page" class="page" style="display: none;">
+                <div class="loading">Loading API Endpoints...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include Authentication Utilities -->
+    <script src="auth-utils.js"></script>
+    
+    <script>
+        // Role-based access control configuration
+        // 
+        // IMPORTANT BUSINESS RULES:
+        // 1. KPI Entry: Only employees with downline (managers and admins) can enter KPI data
+        //    - Regular employees cannot enter KPI data as they don't have subordinates
+        //    - This ensures data integrity and proper organizational hierarchy
+        // 
+        // 2. Payouts: Restricted to Admin only
+        //    - Payouts are critical financial processes that require administrative oversight
+        //    - Only administrators can view, process, and approve payouts
+        //    - This prevents unauthorized access to sensitive financial information
+        //
+        // 3. Manager Review: Only managers and admins can review and approve submissions
+        //    - Regular employees cannot review others' work
+        //    - This maintains proper approval hierarchy
+        const rolePermissions = {
+            'Employee': {
+                dashboard: true,
+                'employee-entry': false,  // Only employees with downline can enter KPI
+                'manager-review': false,
+                'admin-kpi': false,
+                'admin-profiles': false,
+                payouts: false,  // Payouts restricted to Admin only
+                calculator: true,
+                reports: true,
+                'primary-tables': true,
+                'supporting-tables': true,
+                'db-objects': true,
+                'api-endpoints': true
+            },
+            'Manager': {
+                dashboard: true,
+                'employee-entry': true,  // Managers have downline, can enter KPI
+                'manager-review': false,  // Managers without manager downline cannot review
+                'admin-kpi': false,
+                'admin-profiles': false,
+                payouts: false,  // Payouts restricted to Admin only
+                calculator: true,
+                reports: true,
+                'primary-tables': true,
+                'supporting-tables': true,
+                'db-objects': true,
+                'api-endpoints': true
+            },
+            'Senior Manager': {
+                dashboard: true,
+                'employee-entry': true,  // Senior Managers have downline, can enter KPI
+                'manager-review': true,  // Senior Managers with manager downline can review
+                'admin-kpi': false,
+                'admin-profiles': false,
+                payouts: false,  // Payouts restricted to Admin only
+                calculator: true,
+                reports: true,
+                'primary-tables': true,
+                'supporting-tables': true,
+                'db-objects': true,
+                'api-endpoints': true
+            },
+            'Admin': {
+                dashboard: true,
+                'employee-entry': true,
+                'manager-review': true,
+                'admin-kpi': true,
+                'admin-profiles': true,
+                payouts: true,  // Only Admin can handle payouts
+                calculator: true,
+                reports: true,
+                'primary-tables': true,
+                'supporting-tables': true,
+                'db-objects': true,
+                'api-endpoints': true
+            }
+        };
+
+        // Page loading function with role-based access control
+        function loadPage(pageName, element) {
+            // Check if user has permission to access this page
+            if (!hasPagePermission(pageName)) {
+                showAccessDenied(pageName);
+                return;
+            }
+
+            // Update active navigation item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+            });
+
+            // Show loading state
+            const targetPage = document.getElementById(pageName + '-page');
+            targetPage.style.display = 'block';
+
+            // Load content based on page name
+            switch(pageName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'employee-entry':
+                    loadEmployeeEntry();
+                    break;
+                case 'manager-review':
+                    loadManagerReview();
+                    break;
+                case 'admin-kpi':
+                    loadAdminKPI();
+                    break;
+                case 'admin-profiles':
+                    loadAdminProfiles();
+                    break;
+                case 'payouts':
+                    loadPayouts();
+                    break;
+                case 'calculator':
+                    loadCalculator();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+                case 'primary-tables':
+                    loadPrimaryTables();
+                    break;
+                case 'supporting-tables':
+                    loadSupportingTables();
+                    break;
+                case 'db-objects':
+                    loadDBObjects();
+                    break;
+                case 'api-endpoints':
+                    loadAPIEndpoints();
+                    break;
+            }
+        }
+
+        // Check if user has permission to access a specific page
+        function hasPagePermission(pageName) {
+            const userRoles = authManager.getUserRoles();
+            
+            // If no roles, deny access
+            if (!userRoles || userRoles.length === 0) {
+                return false;
+            }
+
+            // Special handling for KPI Entry - check if user has downline
+            if (pageName === 'employee-entry') {
+                return canEnterKPI();
+            }
+
+            // Special handling for Payouts - only Admin access
+            if (pageName === 'payouts') {
+                return canAccessPayouts();
+            }
+
+            // Check if any of the user's roles have permission for this page
+            for (const role of userRoles) {
+                if (rolePermissions[role] && rolePermissions[role][pageName]) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Show access denied message
+        function showAccessDenied(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+            });
+
+            // Show access denied page with specific messages
+            const welcomePage = document.getElementById('welcome-page');
+            welcomePage.style.display = 'block';
+            
+            let specificMessage = 'You don\'t have permission to access this page. Please contact your administrator if you believe this is an error.';
+            
+                         if (pageName === 'employee-entry') {
+                 specificMessage = 'KPI Entry is only available to employees who have at least one level of downline (managers and administrators). Regular employees cannot enter KPI data.';
+             } else if (pageName === 'manager-review') {
+                 specificMessage = 'Review & Approve functionality is only available to Senior Managers (who have managers in their downline) and Administrators. Regular Managers can only enter KPI data but cannot review submissions.';
+             } else if (pageName === 'payouts') {
+                 specificMessage = 'Payout management is restricted to administrators only due to the critical nature of financial processes. Please contact your administrator for payout-related inquiries.';
+             }
+            
+            welcomePage.innerHTML = `
+                <div class="access-denied">
+                    <div class="access-denied-icon">🚫</div>
+                    <h1 class="access-denied-title">Access Denied</h1>
+                    <p class="access-denied-message">
+                        ${specificMessage}
+                    </p>
+                    <button class="access-denied-btn" onclick="loadPage('dashboard', document.querySelector('.nav-item[onclick*=\"dashboard\"]'))">
+                        Go to Dashboard
+                    </button>
+                </div>
+            `;
+        }
+
+        // Initialize role-based navigation
+        function initializeRoleBasedNavigation() {
+            const userRoles = authManager.getUserRoles();
+            const userInfo = authManager.getUserInfo();
+            
+            // Hide all navigation sections initially
+            document.querySelectorAll('.nav-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Show sections based on user roles
+            if (userRoles.includes('Employee')) {
+                showNavigationSection('Dashboard');
+                showNavigationSection('Employee');
+                showNavigationSection('Tools');
+                showNavigationSection('Documentation');
+            }
+
+            if (userRoles.includes('Manager')) {
+                showNavigationSection('Dashboard');
+                showNavigationSection('Employee');
+                showNavigationSection('Tools');
+                showNavigationSection('Documentation');
+            }
+
+            if (userRoles.includes('Senior Manager')) {
+                showNavigationSection('Dashboard');
+                showNavigationSection('Employee');
+                showNavigationSection('Manager');
+                showNavigationSection('Tools');
+                showNavigationSection('Documentation');
+            }
+
+            if (userRoles.includes('Admin')) {
+                showNavigationSection('Dashboard');
+                showNavigationSection('Employee');
+                showNavigationSection('Manager');
+                showNavigationSection('Administration');
+                showNavigationSection('Tools');
+                showNavigationSection('Documentation');
+            }
+
+            // Update user info in sidebar
+            updateUserInfoDisplay(userInfo);
+        }
+
+        // Show navigation section and its items based on permissions
+        function showNavigationSection(sectionTitle) {
+            // Find the section by looking for the title text
+            const sections = document.querySelectorAll('.nav-section');
+            let targetSection = null;
+            
+            for (const section of sections) {
+                const title = section.querySelector('.nav-section-title');
+                if (title && title.textContent.trim() === sectionTitle) {
+                    targetSection = section;
+                    break;
+                }
+            }
+            
+            if (targetSection) {
+                // Show/hide individual nav items based on permissions
+                const navItems = targetSection.querySelectorAll('.nav-item');
+                let hasVisibleItems = false;
+                
+                navItems.forEach(item => {
+                    const onclick = item.getAttribute('onclick');
+                    if (onclick) {
+                        const pageName = onclick.match(/loadPage\('([^']+)'/);
+                        if (pageName && pageName[1]) {
+                            if (hasPagePermission(pageName[1])) {
+                                item.style.display = 'flex';
+                                hasVisibleItems = true;
+                            } else {
+                                item.style.display = 'none';
+                            }
+                        }
+                    }
+                });
+                
+                // Only show the section if it has visible items
+                if (hasVisibleItems) {
+                    targetSection.style.display = 'block';
+                } else {
+                    targetSection.style.display = 'none';
+                }
+            }
+        }
+
+        // Update user information display
+        function updateUserInfoDisplay(userInfo) {
+            // Update header user information
+            const headerUserName = document.getElementById('headerUserName');
+            const headerUserRole = document.getElementById('headerUserRole');
+            const userAvatar = document.getElementById('userAvatar');
+            
+            if (headerUserName) {
+                headerUserName.textContent = userInfo.name;
+            }
+            
+            if (headerUserRole) {
+                headerUserRole.textContent = userInfo.roles.join(', ');
+            }
+            
+            if (userAvatar) {
+                // Create initials from user name
+                const initials = userInfo.name.split(' ').map(name => name[0]).join('').toUpperCase();
+                userAvatar.textContent = initials;
+            }
+        }
+
+        // Logout function
+        function logout() {
+            authManager.logout();
+        }
+
+        // Function to apply role-based restrictions to loaded content
+        function applyRoleBasedContentRestrictions() {
+            const userRoles = authManager.getUserRoles();
+            const userInfo = authManager.getUserInfo();
+
+            // Apply restrictions based on user role
+            if (userRoles.includes('Employee')) {
+                // Employee restrictions
+                restrictEmployeeContent();
+            }
+
+            if (userRoles.includes('Manager')) {
+                // Manager restrictions
+                restrictManagerContent();
+            }
+
+            if (userRoles.includes('Admin')) {
+                // Admin has full access - no restrictions needed
+                enableAdminContent();
+            }
+        }
+
+        // Employee content restrictions
+        function restrictEmployeeContent() {
+            // Hide admin-only elements
+            const adminElements = document.querySelectorAll('[data-role="admin"], [data-role="manager"]');
+            adminElements.forEach(element => {
+                element.style.display = 'none';
+            });
+
+            // Disable admin-only functionality
+            const adminButtons = document.querySelectorAll('[data-role="admin"], [data-role="manager"]');
+            adminButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.5';
+                button.style.cursor = 'not-allowed';
+            });
+        }
+
+        // Manager content restrictions
+        function restrictManagerContent() {
+            // Hide admin-only elements
+            const adminElements = document.querySelectorAll('[data-role="admin"]');
+            adminElements.forEach(element => {
+                element.style.display = 'none';
+            });
+
+            // Disable admin-only functionality
+            const adminButtons = document.querySelectorAll('[data-role="admin"]');
+            adminButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.5';
+                button.style.cursor = 'not-allowed';
+            });
+        }
+
+        // Enable admin content
+        function enableAdminContent() {
+            // Show all admin elements
+            const adminElements = document.querySelectorAll('[data-role="admin"]');
+            adminElements.forEach(element => {
+                element.style.display = '';
+            });
+
+            // Enable all admin functionality
+            const adminButtons = document.querySelectorAll('[data-role="admin"]');
+            adminButtons.forEach(button => {
+                button.disabled = false;
+                button.style.opacity = '';
+                button.style.cursor = '';
+            });
+        }
+
+        // Function to check if user can perform specific actions
+        function canPerformAction(action) {
+            const userRoles = authManager.getUserRoles();
+            
+            const actionPermissions = {
+                'view_all_employees': ['Manager', 'Senior Manager', 'Admin'],
+                'edit_kpi_settings': ['Admin'],
+                'approve_submissions': ['Senior Manager', 'Admin'],  // Only Senior Managers and Admin can approve
+                'manage_users': ['Admin'],
+                'view_reports': ['Manager', 'Senior Manager', 'Admin'],
+                'edit_performance_profiles': ['Admin'],
+                'process_payouts': ['Admin'],  // Only Admin can process payouts
+                'view_personal_data': ['Employee', 'Manager', 'Senior Manager', 'Admin'],
+                'enter_kpi_data': ['Manager', 'Senior Manager', 'Admin'],  // Only users with downline can enter KPI
+                'view_payouts': ['Admin'],  // Only Admin can view payout information
+                'approve_payouts': ['Admin'],  // Only Admin can approve payouts
+                'generate_payout_reports': ['Admin']  // Only Admin can generate payout reports
+            };
+
+            if (actionPermissions[action]) {
+                return actionPermissions[action].some(role => userRoles.includes(role));
+            }
+
+            return false;
+        }
+
+        // Function to show permission message
+        function showPermissionMessage(action) {
+            const message = `You don't have permission to ${action}. Please contact your administrator.`;
+            alert(message);
+        }
+
+        // Function to check if user has downline (for KPI entry permission)
+        function hasDownline() {
+            const userRoles = authManager.getUserRoles();
+            const userInfo = authManager.getUserInfo();
+            
+            // Managers, Senior Managers and Admins have downline by definition
+            if (userRoles.includes('Manager') || userRoles.includes('Senior Manager') || userRoles.includes('Admin')) {
+                return true;
+            }
+            
+            // For regular employees, we would need to check their organizational structure
+            // This would typically be done by checking against a database
+            // For now, we'll assume regular employees don't have downline
+            return false;
+        }
+
+        // Enhanced permission check for KPI entry
+        function canEnterKPI() {
+            return hasDownline() && canPerformAction('enter_kpi_data');
+        }
+
+        // Enhanced permission check for payouts
+        function canAccessPayouts() {
+            return canPerformAction('view_payouts');
+        }
+
+        // Function to apply role-based restrictions to iframe content
+        function applyRoleBasedRestrictionsToIframe(iframeDoc) {
+            const userRoles = authManager.getUserRoles();
+            
+            // Get all role buttons
+            const roleButtons = iframeDoc.querySelectorAll('.role-btn');
+            
+            // Hide role buttons based on user's actual role
+            roleButtons.forEach(button => {
+                const buttonRole = button.getAttribute('data-role');
+                let shouldShow = false;
+                
+                // Determine which role buttons to show based on user's role
+                if (userRoles.includes('Employee')) {
+                    shouldShow = buttonRole === 'employee';
+                } else if (userRoles.includes('Manager')) {
+                    shouldShow = buttonRole === 'employee' || buttonRole === 'manager';
+                } else if (userRoles.includes('Senior Manager')) {
+                    shouldShow = buttonRole === 'employee' || buttonRole === 'manager' || buttonRole === 'senior-manager';
+                } else if (userRoles.includes('Admin')) {
+                    shouldShow = true; // Admin can see all roles
+                }
+                
+                if (!shouldShow) {
+                    button.style.display = 'none';
+                }
+            });
+            
+            // Set the correct default active role based on user's actual role
+            let defaultRole = 'employee';
+            if (userRoles.includes('Admin')) {
+                defaultRole = 'admin';
+            } else if (userRoles.includes('Senior Manager')) {
+                defaultRole = 'senior-manager';
+            } else if (userRoles.includes('Manager')) {
+                defaultRole = 'manager';
+            }
+            
+            // Remove active class from all buttons and set the correct one
+            roleButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            const activeButton = iframeDoc.querySelector(`[data-role="${defaultRole}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            // Trigger the role switch to show the correct dashboard
+            if (typeof iframeDoc.defaultView !== 'undefined' && iframeDoc.defaultView.switchRole) {
+                iframeDoc.defaultView.switchRole(defaultRole);
+            }
+            
+            // Apply content restrictions based on role
+            if (userRoles.includes('Employee')) {
+                // Hide manager and admin elements in iframe
+                const managerElements = iframeDoc.querySelectorAll('[data-role="manager"], [data-role="admin"]');
+                managerElements.forEach(element => {
+                    element.style.display = 'none';
+                });
+            } else if (userRoles.includes('Manager')) {
+                // Hide admin elements in iframe
+                const adminElements = iframeDoc.querySelectorAll('[data-role="admin"]');
+                adminElements.forEach(element => {
+                    element.style.display = 'none';
+                });
+            }
+            // Admin has full access - no restrictions needed
+        }
+
+
+
+        // Sidebar toggle function
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const header = document.getElementById('header');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('sidebar-collapsed');
+            header.classList.toggle('sidebar-collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                toggleBtn.innerHTML = '▶';
+                toggleBtn.title = 'Expand Sidebar';
+            } else {
+                toggleBtn.innerHTML = '◀';
+                toggleBtn.title = 'Collapse Sidebar';
+            }
+        }
+
+        // Keyboard shortcut for sidebar toggle
+        document.addEventListener('keydown', function(event) {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'b') {
+                event.preventDefault();
+                toggleSidebar();
+            }
+        });
+
+        // Page loading functions
+        function loadDashboard() {
+            const page = document.getElementById('dashboard-page');
+            page.innerHTML = '<div class="loading">Loading Dashboard...</div>';
+            
+            // Create an iframe to load the content
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_dashboard.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            // Replace loading with iframe
+            page.innerHTML = '';
+            page.appendChild(iframe);
+            
+            // Apply role-based restrictions after iframe loads
+            iframe.onload = function() {
+                try {
+                    // Apply restrictions to iframe content
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    applyRoleBasedRestrictionsToIframe(iframeDoc);
+                } catch (e) {
+                    // Cross-origin restrictions may prevent access
+                    console.log('Cannot apply restrictions to iframe due to cross-origin policy');
+                }
+            };
+        }
+
+        function loadEmployeeEntry() {
+            const page = document.getElementById('employee-entry-page');
+            page.innerHTML = '<div class="loading">Loading KPI Entry...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_employee_entry.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadManagerReview() {
+            const page = document.getElementById('manager-review-page');
+            page.innerHTML = '<div class="loading">Loading Manager Review...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_manager_review.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadAdminKPI() {
+            const page = document.getElementById('admin-kpi-page');
+            page.innerHTML = '<div class="loading">Loading KPI Management...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_admin_kpi_management.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadAdminProfiles() {
+            const page = document.getElementById('admin-profiles-page');
+            page.innerHTML = '<div class="loading">Loading Performance Profiles...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_admin_profiles.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadPayouts() {
+            const page = document.getElementById('payouts-page');
+            page.innerHTML = '<div class="loading">Loading Payouts...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_payouts.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadCalculator() {
+            const page = document.getElementById('calculator-page');
+            page.innerHTML = '<div class="loading">Loading KPI Calculator...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'kpi_calculator_v5.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadReports() {
+            const page = document.getElementById('reports-page');
+            page.innerHTML = '<div class="loading">Loading Reports...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'ui_reports.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadPrimaryTables() {
+            const page = document.getElementById('primary-tables-page');
+            page.innerHTML = '<div class="loading">Loading Primary Tables...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'primary_tables_v2.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadSupportingTables() {
+            const page = document.getElementById('supporting-tables-page');
+            page.innerHTML = '<div class="loading">Loading Supporting Tables...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'supporting_tables_v2.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadDBObjects() {
+            const page = document.getElementById('db-objects-page');
+            page.innerHTML = '<div class="loading">Loading Database Objects...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'db_objects.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        function loadAPIEndpoints() {
+            const page = document.getElementById('api-endpoints-page');
+            page.innerHTML = '<div class="loading">Loading API Endpoints...</div>';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = 'api_endpoints.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '100vh';
+            iframe.style.border = 'none';
+            iframe.style.borderRadius = '8px';
+            iframe.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            
+            page.innerHTML = '';
+            page.appendChild(iframe);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication first
+            if (!authManager.isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Initialize role-based navigation
+            initializeRoleBasedNavigation();
+
+            // Initialize announcement ticker
+            initializeTicker();
+
+            // Show dashboard by default
+            loadPage('dashboard', document.querySelector('.nav-item[onclick*="dashboard"]'));
+        });
+
+        // Update welcome message with user information
+        function updateWelcomeMessage() {
+            const userInfo = authManager.getUserInfo();
+            const userRoles = authManager.getUserRoles();
+            
+            const welcomePage = document.getElementById('welcome-page');
+            const welcomeTitle = welcomePage.querySelector('.welcome-title');
+            
+            if (welcomeTitle) {
+                welcomeTitle.innerHTML = `Welcome to KPI Performance Management System, <span style="color: var(--primary);">${userInfo.name}</span>!`;
+            }
+
+            // Add role-specific welcome message
+            const welcomeSubtitle = welcomePage.querySelector('.welcome-subtitle');
+            if (welcomeSubtitle) {
+                let roleMessage = '';
+                if (userRoles.includes('Admin')) {
+                    roleMessage = 'You have full administrative access to all system features.';
+                } else if (userRoles.includes('Manager')) {
+                    roleMessage = 'You can manage team performance and review employee submissions.';
+                } else if (userRoles.includes('Employee')) {
+                    roleMessage = 'You can view your performance dashboard and submit KPI data.';
+                }
+                
+                welcomeSubtitle.innerHTML = `Streamline your performance management with our comprehensive KPI tracking and variable pay system. <br><strong>${roleMessage}</strong>`;
+            }
+        }
+
+        // Modern Announcement Ticker Functions
+        let tickerPaused = false;
+
+        function initializeTicker() {
+            const tickerTrack = document.getElementById('tickerTrack');
+            const tickerPauseBtn = document.getElementById('tickerPause');
+            
+            // Clone items for seamless loop
+            const items = tickerTrack.querySelectorAll('.ticker-item');
+            items.forEach(item => {
+                const clone = item.cloneNode(true);
+                tickerTrack.appendChild(clone);
+            });
+
+            // Add hover pause functionality
+            tickerTrack.addEventListener('mouseenter', function() {
+                pauseTicker();
+            });
+
+            tickerTrack.addEventListener('mouseleave', function() {
+                if (!tickerPaused) {
+                    resumeTicker();
+                }
+            });
+
+            // Initialize badge colors
+            initializeBadgeColors();
+        }
+
+        function toggleTicker() {
+            if (tickerPaused) {
+                resumeTicker();
+            } else {
+                pauseTicker();
+            }
+        }
+
+        function pauseTicker() {
+            const tickerTrack = document.getElementById('tickerTrack');
+            const tickerPauseBtn = document.getElementById('tickerPause');
+            
+            tickerTrack.classList.add('paused');
+            tickerPauseBtn.textContent = '▶️';
+            tickerPauseBtn.classList.remove('playing');
+            tickerPaused = true;
+        }
+
+        function resumeTicker() {
+            const tickerTrack = document.getElementById('tickerTrack');
+            const tickerPauseBtn = document.getElementById('tickerPause');
+            
+            tickerTrack.classList.remove('paused');
+            tickerPauseBtn.textContent = '⏸️';
+            tickerPauseBtn.classList.add('playing');
+            tickerPaused = false;
+        }
+
+        function initializeBadgeColors() {
+            const badges = document.querySelectorAll('.ticker-badge');
+            badges.forEach(badge => {
+                const text = badge.textContent.toLowerCase();
+                if (text.includes('important')) {
+                    badge.classList.add('important');
+                } else if (text.includes('update')) {
+                    badge.classList.add('update');
+                } else if (text.includes('reminder')) {
+                    badge.classList.add('reminder');
+                } else if (text.includes('system')) {
+                    badge.classList.add('system');
+                }
+            });
+        }
+
+        function addAnnouncement(text, type = 'info') {
+            const tickerTrack = document.getElementById('tickerTrack');
+            const newItem = document.createElement('div');
+            newItem.className = 'ticker-item';
+            
+            const badgeClass = type === 'important' ? 'important' : 
+                              type === 'update' ? 'update' : 
+                              type === 'reminder' ? 'reminder' : 
+                              type === 'system' ? 'system' : '';
+            
+            newItem.innerHTML = `
+                <span class="ticker-badge ${badgeClass}">${type.charAt(0).toUpperCase() + type.slice(1)}</span>
+                <span class="ticker-text">${text}</span>
+            `;
+            
+            // Add to both original and cloned sections
+            tickerTrack.appendChild(newItem);
+            tickerTrack.appendChild(newItem.cloneNode(true));
+        }
+
+        function clearAnnouncements() {
+            const tickerTrack = document.getElementById('tickerTrack');
+            tickerTrack.innerHTML = '';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA Performance Management System • SSO Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #387db6;
+            --primary-light: #4a8bc2;
+            --secondary: #4fc4ba;
+            --secondary-light: #6bccc3;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-300) transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .brand-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.1"><circle cx="30" cy="30" r="1"/></g></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .brand-logo {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.4;
+            margin-bottom: 24px;
+        }
+
+        .feature-list {
+            list-style: none;
+            text-align: left;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            font-size: 0.9rem;
+        }
+
+        .feature-icon {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+        .form-section {
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 6px;
+        }
+
+        .form-subtitle {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+        }
+
+        .sso-section {
+            display: grid;
+            gap: 16px;
+            margin: 30px 0;
+        }
+
+        .azure-ad-btn {
+            width: 100%;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #0078d4, #106ebe);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(0, 120, 212, 0.3);
+            font-weight: 600;
+        }
+
+        .azure-ad-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .azure-ad-btn:hover::before {
+            left: 100%;
+        }
+
+        .azure-ad-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 120, 212, 0.4);
+        }
+
+        .azure-ad-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .azure-icon {
+            font-size: 1.5rem;
+        }
+
+        .btn-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .btn-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .btn-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .security-info {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 24px 0;
+        }
+
+        .security-title {
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .security-features {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+        .security-features li {
+            color: var(--gray-600);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .security-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            line-height: 1.4;
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .demo-user-btn {
+            width: 100%;
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            color: var(--gray-700);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .demo-user-btn:hover {
+            background: var(--gray-100);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                margin: 20px;
+                max-width: 500px;
+            }
+
+            .brand-section {
+                padding: 30px 20px;
+            }
+
+            .form-section {
+                padding: 30px 20px;
+            }
+
+            .brand-title {
+                font-size: 1.6rem;
+            }
+
+            .form-title {
+                font-size: 1.4rem;
+            }
+
+            .azure-ad-btn {
+                padding: 16px 20px;
+            }
+
+            .btn-title {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .brand-section,
+            .form-section {
+                padding: 24px 16px;
+            }
+
+            .brand-title {
+                font-size: 1.4rem;
+            }
+
+            .form-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="brand-section">
+            <div class="brand-logo">🎯</div>
+            <h1 class="brand-title">KRA Performance Management</h1>
+            <p class="brand-subtitle">Performance tracking & variable pay system</p>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <span>KPI tracking & analytics</span>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">🎭</span>
+                    <span>PLIP scoring system</span>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">💰</span>
+                    <span>Variable pay calculations</span>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">🔒</span>
+                    <span>Enterprise security</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <div class="form-header">
+                <h2 class="form-title">Welcome to KRA</h2>
+                <p class="form-subtitle">Sign in with your Azure AD account</p>
+            </div>
+
+            <div class="sso-section">
+                <button type="button" class="azure-ad-btn" id="azureLoginBtn" onclick="signInWithAzureAD()">
+                    <span class="azure-icon">🏢</span>
+                    <div class="btn-content">
+                        <div class="btn-title">Sign in with Azure AD</div>
+                        <div class="btn-subtitle">Use corporate credentials</div>
+                    </div>
+                </button>
+                
+                <!-- Demo User Selection (for testing) -->
+                <div class="demo-users" style="margin-top: 16px; padding: 16px; background: var(--gray-50); border-radius: 10px; border: 1px solid var(--gray-200);">
+                    <h3 style="margin-bottom: 12px; color: var(--gray-800); font-size: 0.9rem;">🧪 Demo Users</h3>
+                    <div style="display: grid; gap: 6px;">
+                        <button class="demo-user-btn" onclick="loginAsUser('employee')">
+                            👤 Employee
+                        </button>
+                        <button class="demo-user-btn" onclick="loginAsUser('manager')">
+                            👨‍💼 Manager
+                        </button>
+                        <button class="demo-user-btn" onclick="loginAsUser('senior-manager')">
+                            👨‍💼 Senior Manager
+                        </button>
+                        <button class="demo-user-btn" onclick="loginAsUser('admin')">
+                            ⚙️ Admin
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-info">
+                <div class="security-title">
+                    <span>🔒</span>
+                    Security Features
+                </div>
+                <ul class="security-features">
+                    <li>Single Sign-On (SSO)</li>
+                    <li>Multi-factor authentication</li>
+                    <li>Conditional access</li>
+                    <li>Enterprise encryption</li>
+                </ul>
+            </div>
+
+            <div class="footer-text">
+                By signing in, you agree to our <a href="#" class="footer-link">Terms</a> 
+                and <a href="#" class="footer-link">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Azure AD Configuration
+        const azureConfig = {
+            clientId: 'YOUR_AZURE_CLIENT_ID', // Replace with your Azure AD app client ID
+            tenantId: 'YOUR_TENANT_ID', // Replace with your Azure AD tenant ID
+            redirectUri: window.location.origin + '/auth-callback.html',
+            scopes: ['user.read', 'profile', 'email']
+        };
+
+        // Check if user is already authenticated
+        function checkAuthStatus() {
+            const token = localStorage.getItem('azure_access_token');
+            const userInfo = localStorage.getItem('azure_user_info');
+            
+            if (token && userInfo) {
+                // User is already authenticated, redirect to dashboard
+                redirectToDashboard();
+            }
+        }
+
+        // Azure AD Sign In
+        function signInWithAzureAD() {
+            const btn = document.getElementById('azureLoginBtn');
+            const originalHTML = btn.innerHTML;
+            
+            // Add loading state
+            btn.innerHTML = `
+                <span class="loading-spinner"></span>
+                <div class="btn-content">
+                    <div class="btn-title">Connecting...</div>
+                    <div class="btn-subtitle">Please wait</div>
+                </div>
+            `;
+            btn.disabled = true;
+            
+            // In a real implementation, this would redirect to Azure AD
+            // For demo purposes, we'll simulate the authentication flow
+            simulateAzureADAuth();
+        }
+
+        // Simulate Azure AD authentication (replace with real implementation)
+        function simulateAzureADAuth() {
+            setTimeout(() => {
+                // Simulate successful authentication
+                const mockUserInfo = {
+                    name: 'John Doe',
+                    email: 'john.doe@company.com',
+                    upn: 'john.doe@company.com',
+                    roles: ['Manager']  // Only Manager role
+                };
+                
+                // Store authentication data
+                localStorage.setItem('azure_access_token', 'mock_token_' + Date.now());
+                localStorage.setItem('azure_user_info', JSON.stringify(mockUserInfo));
+                localStorage.setItem('azure_token_expires', Date.now() + (3600 * 1000)); // 1 hour
+                
+                // Redirect to dashboard
+                redirectToDashboard();
+            }, 2000);
+        }
+
+        // Login as specific user role (for demo/testing)
+        function loginAsUser(role) {
+            const btn = document.querySelector(`[onclick="loginAsUser('${role}')"]`);
+            const originalText = btn.textContent;
+            
+            // Add loading state
+            btn.textContent = '⏳ Logging in...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                let mockUserInfo;
+                
+                switch(role) {
+                    case 'employee':
+                        mockUserInfo = {
+                            name: 'Sarah Johnson',
+                            email: 'sarah.johnson@company.com',
+                            upn: 'sarah.johnson@company.com',
+                            roles: ['Employee'],
+                            department: 'RCM',
+                            employeeId: 'EMP002'
+                        };
+                        break;
+                    case 'manager':
+                        mockUserInfo = {
+                            name: 'Michael Chen',
+                            email: 'michael.chen@company.com',
+                            upn: 'michael.chen@company.com',
+                            roles: ['Manager'],
+                            department: 'RCM',
+                            employeeId: 'MGR001'
+                        };
+                        break;
+                    case 'senior-manager':
+                        mockUserInfo = {
+                            name: 'David Rodriguez',
+                            email: 'david.rodriguez@company.com',
+                            upn: 'david.rodriguez@company.com',
+                            roles: ['Senior Manager'],
+                            department: 'RCM',
+                            employeeId: 'SMGR001'
+                        };
+                        break;
+                    case 'admin':
+                        mockUserInfo = {
+                            name: 'Admin User',
+                            email: 'admin@company.com',
+                            upn: 'admin@company.com',
+                            roles: ['Admin'],
+                            department: 'IT',
+                            employeeId: 'ADM001'
+                        };
+                        break;
+                }
+                
+                // Store authentication data
+                localStorage.setItem('azure_access_token', 'mock_token_' + Date.now());
+                localStorage.setItem('azure_user_info', JSON.stringify(mockUserInfo));
+                localStorage.setItem('azure_token_expires', Date.now() + (3600 * 1000)); // 1 hour
+                
+                // Redirect to dashboard
+                redirectToDashboard();
+            }, 1500);
+        }
+
+        // Redirect to dashboard
+        function redirectToDashboard() {
+            // Redirect to the main website/dashboard
+            window.location.href = 'website.html';
+        }
+
+        // Handle authentication callback (for real Azure AD implementation)
+        function handleAuthCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const error = urlParams.get('error');
+            
+            if (error) {
+                console.error('Authentication error:', error);
+                alert('Authentication failed. Please try again.');
+                return;
+            }
+            
+            if (code) {
+                // Exchange code for token (implement token exchange logic here)
+                console.log('Authorization code received:', code);
+                // After successful token exchange, redirect to dashboard
+                redirectToDashboard();
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if this is an auth callback
+            if (window.location.search.includes('code=')) {
+                handleAuthCallback();
+            } else {
+                // Check if user is already authenticated
+                checkAuthStatus();
+            }
+            
+            // Add hover animations
+            const azureBtn = document.getElementById('azureLoginBtn');
+            if (azureBtn) {
+                azureBtn.addEventListener('mouseenter', function() {
+                    if (!this.disabled) {
+                        this.style.transform = 'translateY(-2px) scale(1.02)';
+                    }
+                });
+                
+                azureBtn.addEventListener('mouseleave', function() {
+                    if (!this.disabled) {
+                        this.style.transform = 'translateY(0) scale(1)';
+                    }
+                });
+            }
+        });
+
+        // Real Azure AD implementation would use MSAL.js
+        // For production, you would need to:
+        // 1. Install MSAL.js: npm install @azure/msal-browser
+        // 2. Configure Azure AD app registration
+        // 3. Implement proper token handling and refresh
+        // 4. Add error handling and security measures
+    </script>
+</body>
+</html>

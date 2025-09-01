@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA • Dashboard (Prototype)</title>
+    <style>
+        :root {
+            --primary: #4fc4ba;
+            --primary-light: #6dd1c8;
+            --secondary: #387db6;
+            --secondary-light: #4a8bc4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-300) transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding: 24px 0;
+        }
+
+        .header-left h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+
+        .header-left p {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 8px;
+            background: white;
+            padding: 4px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .role-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--gray-600);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .role-btn:hover:not(.active) {
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+            height: fit-content;
+            min-height: 200px;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .card-icon.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .card-icon.secondary {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: white;
+        }
+
+        .card-icon.success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .card-icon.warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        .card-icon.danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .metric {
+            margin-bottom: 16px;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .metric-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            color: var(--danger);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-500);
+            font-weight: 600;
+            background: var(--gray-50);
+        }
+
+        td {
+            font-size: 0.875rem;
+            color: var(--gray-700);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-draft {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--gray-500);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-paid {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-unpaid {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            background: white;
+            color: var(--gray-700);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 196, 186, 0.05);
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+
+        .payout-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .payout-stat {
+            text-align: center;
+            padding: 12px 8px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payout-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .payout-stat-label {
+            font-size: 0.7rem;
+            color: var(--gray-600);
+            font-weight: 500;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .close {
+            color: var(--gray-500);
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--gray-800);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+                max-width: 100%;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .header-left h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                min-width: 100%;
+            }
+
+            .card {
+                min-height: auto;
+                padding: 20px;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .payout-summary {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .payout-stat {
+                padding: 10px 6px;
+                min-height: 70px;
+            }
+
+            .payout-stat-value {
+                font-size: 1.1rem;
+            }
+
+            .payout-stat-label {
+                font-size: 0.65rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 1201px) and (max-width: 1600px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+        }
+
+        @media (min-width: 1601px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>📊 Performance Dashboard</h1>
+                <p>Monitor your KPI performance and team insights</p>
+            </div>
+            <div class="role-selector">
+                <button class="role-btn active" data-role="employee" onclick="switchRole('employee')">👤 Employee</button>
+                <button class="role-btn" data-role="manager" onclick="switchRole('manager')">👨‍💼 Manager</button>
+                <button class="role-btn" data-role="senior-manager" onclick="switchRole('senior-manager')">👨‍💼 Senior Manager</button>
+                <button class="role-btn" data-role="admin" onclick="switchRole('admin')">⚙️ Admin</button>
+            </div>
+        </div>
+
+        <!-- Employee Dashboard -->
+        <div id="employee-dashboard" class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">My Performance</div>
+                    <div class="card-icon primary">📈</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">78.5%</div>
+                    <div class="metric-label">Total Achieved Weightage</div>
+                    <div class="metric-change positive">+5.2% vs last month</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 78.5%"></div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('performance-details')">View Details</a>
+                    <a href="#" class="action-btn primary" onclick="window.open('ui_employee_entry.html', '_blank')">Enter KPI Data</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Variable Pay Summary</div>
+                    <div class="card-icon success">💰</div>
+                </div>
+                <div class="payout-summary">
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹2,450</div>
+                        <div class="payout-stat-label">This Month</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹8,200</div>
+                        <div class="payout-stat-label">Q1 Total</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹320</div>
+                        <div class="payout-stat-label">Pending</div>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('payout-history')">Payout History</a>
+                    <a href="#" class="action-btn primary" onclick="openModal('pay-report')">Download Report</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Current KPI Status</div>
+                    <div class="card-icon secondary">🎯</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">5/6</div>
+                    <div class="metric-label">KPIs Completed (Current Month)</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>KPI</th><th>Current Status</th><th>Score</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Claims Processing</td><td><span class="status-badge status-approved">Completed</span></td><td>4/5</td></tr>
+                            <tr><td>Denial Rate</td><td><span class="status-badge status-approved">Completed</span></td><td>3/5</td></tr>
+                            <tr><td>Days in AR</td><td><span class="status-badge status-pending">Pending</span></td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Monthly Payouts</div>
+                    <div class="card-icon warning">📊</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Month</th><th>Variable Pay</th><th>Status</th><th>Paid Date</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Mar 2024</td><td>₹2,450</td><td><span class="status-badge status-paid">Paid</span></td><td>Mar 31</td></tr>
+                            <tr><td>Feb 2024</td><td>₹2,130</td><td><span class="status-badge status-paid">Paid</span></td><td>Feb 28</td></tr>
+                            <tr><td>Jan 2024</td><td>₹1,890</td><td><span class="status-badge status-paid">Paid</span></td><td>Jan 31</td></tr>
+                            <tr><td>Dec 2023</td><td>₹2,100</td><td><span class="status-badge status-paid">Paid</span></td><td>Dec 31</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+                         <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Recent Activity</div>
+                     <div class="card-icon warning">📝</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Date</th><th>Activity</th><th>Status</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Mar 15</td><td>KPI Data Submitted</td><td><span class="status-badge status-approved">Approved</span></td></tr>
+                             <tr><td>Mar 10</td><td>Review Requested</td><td><span class="status-badge status-pending">Under Review</span></td></tr>
+                             <tr><td>Mar 05</td><td>KPI Data Updated</td><td><span class="status-badge status-approved">Approved</span></td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Performance Trends</div>
+                     <div class="card-icon primary">📊</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">↗️</div>
+                     <div class="metric-label">Trending Upward</div>
+                 </div>
+                 <div class="chart-placeholder">
+                     📈 Performance Trend Chart
+                 </div>
+                 <div class="quick-actions">
+                     <a href="#" class="action-btn" onclick="openModal('trend-analysis')">View Analysis</a>
+                     <a href="#" class="action-btn primary" onclick="openModal('forecast')">Forecast</a>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Quick Actions</div>
+                     <div class="card-icon success">⚡</div>
+                 </div>
+                 <div class="quick-actions" style="flex-direction: column; gap: 8px;">
+                     <a href="#" class="action-btn primary" onclick="window.open('ui_employee_entry.html', '_blank')">Enter KPI Data</a>
+                     <a href="#" class="action-btn" onclick="openModal('performance-details')">View Performance</a>
+                     <a href="#" class="action-btn" onclick="openModal('payout-history')">Payout History</a>
+                     <a href="#" class="action-btn" onclick="window.open('ui_reports.html', '_blank')">Generate Reports</a>
+                 </div>
+             </div>
+         </div>
+
+        <!-- Manager Dashboard -->
+        <div id="manager-dashboard" class="dashboard-grid hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Team Overview</div>
+                    <div class="card-icon primary">👥</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">12</div>
+                    <div class="metric-label">Direct Reports</div>
+                    <div class="metric-change positive">+2 this quarter</div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('team-details')">View Team</a>
+                    <a href="#" class="action-btn primary" onclick="window.open('ui_manager_review.html', '_blank')">Review Pending</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Team Payouts</div>
+                    <div class="card-icon success">💰</div>
+                </div>
+                <div class="payout-summary">
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹45,200</div>
+                        <div class="payout-stat-label">This Month</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹128,500</div>
+                        <div class="payout-stat-label">Q1 Total</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹8,400</div>
+                        <div class="payout-stat-label">Pending</div>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('team-payouts')">Payout Details</a>
+                    <a href="#" class="action-btn primary" onclick="openModal('team-report')">Team Report</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Current Review Queue</div>
+                    <div class="card-icon warning">⏳</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">8</div>
+                    <div class="metric-label">Pending Reviews (Current Month)</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Employee</th><th>Month</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>John Smith</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                            <tr><td>Mary James</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                            <tr><td>Alex Lee</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Team Performance</div>
+                    <div class="card-icon secondary">📊</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">82.3%</div>
+                    <div class="metric-label">Average Team Score</div>
+                    <div class="metric-change positive">+3.1% vs last month</div>
+                </div>
+                <div class="chart-placeholder">
+                    📈 Team Performance Chart
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Monthly Team Payouts</div>
+                    <div class="card-icon warning">📊</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Month</th><th>Total Payout</th><th>Employees</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Mar 2024</td><td>₹45,200</td><td>12</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Feb 2024</td><td>₹42,100</td><td>12</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Jan 2024</td><td>₹41,200</td><td>10</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Dec 2023</td><td>₹38,500</td><td>10</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+                         <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Department Summary</div>
+                     <div class="card-icon success">🏢</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Metric</th><th>Value</th><th>Trend</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Total Payouts</td><td>₹45,200</td><td>↗️ +12%</td></tr>
+                             <tr><td>Avg Performance</td><td>82.3%</td><td>↗️ +3.1%</td></tr>
+                             <tr><td>Completion Rate</td><td>94%</td><td>↗️ +2%</td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Team Insights</div>
+                     <div class="card-icon secondary">🔍</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">Top 3</div>
+                     <div class="metric-label">High Performers</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Employee</th><th>Score</th><th>Status</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Sarah Johnson</td><td>95.2%</td><td><span class="status-badge status-approved">Excellent</span></td></tr>
+                             <tr><td>Mike Chen</td><td>89.7%</td><td><span class="status-badge status-approved">Good</span></td></tr>
+                             <tr><td>Lisa Wang</td><td>87.3%</td><td><span class="status-badge status-approved">Good</span></td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Quick Actions</div>
+                     <div class="card-icon success">⚡</div>
+                 </div>
+                 <div class="quick-actions" style="flex-direction: column; gap: 8px;">
+                     <a href="#" class="action-btn primary" onclick="window.open('ui_manager_review.html', '_blank')">Review Pending</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-details')">View Team</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-payouts')">Payout Details</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-report')">Team Report</a>
+                 </div>
+             </div>
+         </div>
+
+                 <!-- Senior Manager Dashboard -->
+         <div id="senior-manager-dashboard" class="dashboard-grid hidden">
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Team Overview</div>
+                     <div class="card-icon primary">👥</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">18</div>
+                     <div class="metric-label">Direct Reports (Including Managers)</div>
+                     <div class="metric-change positive">+3 this quarter</div>
+                 </div>
+                 <div class="quick-actions">
+                     <a href="#" class="action-btn" onclick="openModal('team-details')">View Team</a>
+                     <a href="#" class="action-btn primary" onclick="window.open('ui_manager_review.html', '_blank')">Review Pending</a>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Team Payouts</div>
+                     <div class="card-icon success">💰</div>
+                 </div>
+                 <div class="payout-summary">
+                     <div class="payout-stat">
+                         <div class="payout-stat-value">₹68,500</div>
+                         <div class="payout-stat-label">This Month</div>
+                     </div>
+                     <div class="payout-stat">
+                         <div class="payout-stat-value">₹195,200</div>
+                         <div class="payout-stat-label">Q1 Total</div>
+                     </div>
+                     <div class="payout-stat">
+                         <div class="payout-stat-value">₹12,800</div>
+                         <div class="payout-stat-label">Pending</div>
+                     </div>
+                 </div>
+                 <div class="quick-actions">
+                     <a href="#" class="action-btn" onclick="openModal('team-payouts')">Payout Details</a>
+                     <a href="#" class="action-btn primary" onclick="openModal('team-report')">Team Report</a>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Current Review Queue</div>
+                     <div class="card-icon warning">⏳</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">15</div>
+                     <div class="metric-label">Pending Reviews (Current Month)</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Employee</th><th>Month</th><th>Status</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>John Smith</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                             <tr><td>Mary James</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                             <tr><td>Alex Lee</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                             <tr><td>Sarah Johnson</td><td>Mar 2024</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Manager Performance</div>
+                     <div class="card-icon secondary">📊</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">85.7%</div>
+                     <div class="metric-label">Average Manager Score</div>
+                     <div class="metric-change positive">+4.2% vs last month</div>
+                 </div>
+                 <div class="chart-placeholder">
+                     📈 Manager Performance Chart
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Monthly Team Payouts</div>
+                     <div class="card-icon warning">📊</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Month</th><th>Total Payout</th><th>Employees</th><th>Status</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Mar 2024</td><td>₹68,500</td><td>18</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                             <tr><td>Feb 2024</td><td>₹65,200</td><td>18</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                             <tr><td>Jan 2024</td><td>₹61,500</td><td>15</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                             <tr><td>Dec 2023</td><td>₹58,800</td><td>15</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Department Summary</div>
+                     <div class="card-icon success">🏢</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Metric</th><th>Value</th><th>Trend</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Total Payouts</td><td>₹68,500</td><td>↗️ +15%</td></tr>
+                             <tr><td>Avg Performance</td><td>85.7%</td><td>↗️ +4.2%</td></tr>
+                             <tr><td>Completion Rate</td><td>96%</td><td>↗️ +3%</td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Manager Insights</div>
+                     <div class="card-icon secondary">🔍</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">Top 3</div>
+                     <div class="metric-label">High Performing Managers</div>
+                 </div>
+                 <div class="table-container">
+                     <table>
+                         <thead>
+                             <tr><th>Manager</th><th>Score</th><th>Team Size</th></tr>
+                         </thead>
+                         <tbody>
+                             <tr><td>Michael Chen</td><td>92.3%</td><td>8</td></tr>
+                             <tr><td>Lisa Wang</td><td>89.1%</td><td>6</td></tr>
+                             <tr><td>Robert Kim</td><td>87.8%</td><td>4</td></tr>
+                         </tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Quick Actions</div>
+                     <div class="card-icon success">⚡</div>
+                 </div>
+                 <div class="quick-actions" style="flex-direction: column; gap: 8px;">
+                     <a href="#" class="action-btn primary" onclick="window.open('ui_manager_review.html', '_blank')">Review Pending</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-details')">View Team</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-payouts')">Payout Details</a>
+                     <a href="#" class="action-btn" onclick="openModal('team-report')">Team Report</a>
+                 </div>
+             </div>
+         </div>
+
+         <!-- Admin Dashboard -->
+         <div id="admin-dashboard" class="dashboard-grid hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">System Overview</div>
+                    <div class="card-icon primary">⚙️</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">1,247</div>
+                    <div class="metric-label">Total Employees</div>
+                    <div class="metric-change positive">+23 this month</div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('system-reports')">View Reports</a>
+                    <a href="#" class="action-btn primary" onclick="window.open('ui_admin_kpi_management.html', '_blank')">System Settings</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Organization Payouts</div>
+                    <div class="card-icon success">💰</div>
+                </div>
+                <div class="payout-summary">
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹12.4M</div>
+                        <div class="payout-stat-label">This Month</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹34.2M</div>
+                        <div class="payout-stat-label">Q1 Total</div>
+                    </div>
+                    <div class="payout-stat">
+                        <div class="payout-stat-value">₹2.1M</div>
+                        <div class="payout-stat-label">Pending</div>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <a href="#" class="action-btn" onclick="openModal('org-payouts')">Payout Details</a>
+                    <a href="#" class="action-btn primary" onclick="window.open('ui_payouts.html', '_blank')">Process Payouts</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Performance Profiles</div>
+                    <div class="card-icon secondary">🎭</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">15</div>
+                    <div class="metric-label">Active Profiles</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Profile</th><th>Employees</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>RCM Analyst</td><td>342</td><td><span class="status-badge status-approved">Active</span></td></tr>
+                            <tr><td>Senior Analyst</td><td>156</td><td><span class="status-badge status-approved">Active</span></td></tr>
+                            <tr><td>Team Lead</td><td>89</td><td><span class="status-badge status-approved">Active</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Monthly Payouts</div>
+                    <div class="card-icon warning">📊</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">₹12.4M</div>
+                    <div class="metric-label">Total Variable Pay</div>
+                    <div class="metric-change positive">+8.5% vs last month</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Month</th><th>Total Payout</th><th>Employees</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Mar 2024</td><td>₹12.4M</td><td>1,247</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Feb 2024</td><td>₹11.8M</td><td>1,224</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Jan 2024</td><td>₹11.2M</td><td>1,201</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                            <tr><td>Dec 2023</td><td>₹10.9M</td><td>1,178</td><td><span class="status-badge status-paid">Paid</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">System Health</div>
+                    <div class="card-icon warning">🔧</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">99.8%</div>
+                    <div class="metric-label">Uptime</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Component</th><th>Status</th><th>Last Updated</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Database</td><td><span class="status-badge status-approved">Healthy</span></td><td>2 min ago</td></tr>
+                            <tr><td>API Services</td><td><span class="status-badge status-approved">Healthy</span></td><td>1 min ago</td></tr>
+                            <tr><td>File Storage</td><td><span class="status-badge status-approved">Healthy</span></td><td>5 min ago</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+                         <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Current Payout Processing</div>
+                     <div class="card-icon danger">⚡</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">2,156</div>
+                     <div class="metric-label">Pending Evaluations (Current)</div>
+                 </div>
+                 <div class="quick-actions">
+                     <a href="#" class="action-btn" onclick="openModal('pending-evaluations')">View Pending</a>
+                     <a href="#" class="action-btn primary" onclick="openModal('process-payouts')">Process Payouts</a>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">System Analytics</div>
+                     <div class="card-icon secondary">📈</div>
+                 </div>
+                 <div class="metric">
+                     <div class="metric-value">98.5%</div>
+                     <div class="metric-label">System Efficiency</div>
+                 </div>
+                 <div class="chart-placeholder">
+                     📊 System Analytics Chart
+                 </div>
+                 <div class="quick-actions">
+                     <a href="#" class="action-btn" onclick="openModal('system-analytics')">View Analytics</a>
+                     <a href="#" class="action-btn primary" onclick="openModal('optimization')">Optimize</a>
+                 </div>
+             </div>
+
+             <div class="card">
+                 <div class="card-header">
+                     <div class="card-title">Quick Actions</div>
+                     <div class="card-icon success">⚡</div>
+                 </div>
+                 <div class="quick-actions" style="flex-direction: column; gap: 8px;">
+                     <a href="#" class="action-btn primary" onclick="window.open('ui_admin_kpi_management.html', '_blank')">System Settings</a>
+                     <a href="#" class="action-btn" onclick="window.open('ui_admin_profiles.html', '_blank')">Manage Profiles</a>
+                     <a href="#" class="action-btn" onclick="window.open('ui_payouts.html', '_blank')">Process Payouts</a>
+                     <a href="#" class="action-btn" onclick="openModal('system-reports')">View Reports</a>
+                 </div>
+             </div>
+         </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="performance-details" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Performance Details</h2>
+                <span class="close" onclick="closeModal('performance-details')">&times;</span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>KPI</th><th>Target</th><th>Actual</th><th>Achieved%</th><th>PLIP Score</th><th>Weightage</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Claims Processing</td><td>1000</td><td>920</td><td>92%</td><td>4/5</td><td>20%</td></tr>
+                        <tr><td>Denial Rate</td><td>8%</td><td>7.2%</td><td>111%</td><td>3/5</td><td>20%</td></tr>
+                        <tr><td>Days in AR</td><td>45</td><td>42</td><td>107%</td><td>4/5</td><td>20%</td></tr>
+                        <tr><td>Collection Rate</td><td>90%</td><td>88%</td><td>98%</td><td>3/5</td><td>15%</td></tr>
+                        <tr><td>Attendance Rate</td><td>95%</td><td>96%</td><td>101%</td><td>4/5</td><td>10%</td></tr>
+                        <tr><td>Budget Utilization</td><td>85%</td><td>82%</td><td>96%</td><td>3/5</td><td>10%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="payout-history" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Payout History</h2>
+                <span class="close" onclick="closeModal('payout-history')">&times;</span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Month</th><th>Variable Pay</th><th>Performance Score</th><th>Status</th><th>Paid Date</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Mar 2024</td><td>₹2,450</td><td>78.5%</td><td><span class="status-badge status-paid">Paid</span></td><td>Mar 31, 2024</td></tr>
+                        <tr><td>Feb 2024</td><td>₹2,130</td><td>72.3%</td><td><span class="status-badge status-paid">Paid</span></td><td>Feb 28, 2024</td></tr>
+                        <tr><td>Jan 2024</td><td>₹1,890</td><td>68.7%</td><td><span class="status-badge status-paid">Paid</span></td><td>Jan 31, 2024</td></tr>
+                        <tr><td>Dec 2023</td><td>₹2,100</td><td>75.2%</td><td><span class="status-badge status-paid">Paid</span></td><td>Dec 31, 2023</td></tr>
+                        <tr><td>Nov 2023</td><td>₹1,950</td><td>71.8%</td><td><span class="status-badge status-paid">Paid</span></td><td>Nov 30, 2023</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dashboard is ready
+        });
+
+        function switchRole(role) {
+
+            // Hide all dashboards
+            document.getElementById('employee-dashboard').classList.add('hidden');
+            document.getElementById('manager-dashboard').classList.add('hidden');
+            document.getElementById('senior-manager-dashboard').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected dashboard and activate button
+            document.getElementById(role + '-dashboard').classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            // Update header text based on role
+            const headerTitle = document.querySelector('.header-left h1');
+            const headerDesc = document.querySelector('.header-left p');
+            
+                         switch(role) {
+                 case 'employee':
+                     headerTitle.textContent = '📊 My Performance Dashboard';
+                     headerDesc.textContent = 'Monitor your KPI performance and achievements';
+                     break;
+                 case 'manager':
+                     headerTitle.textContent = '👥 Team Management Dashboard';
+                     headerDesc.textContent = 'Oversee team performance and enter KPI data';
+                     break;
+                 case 'senior-manager':
+                     headerTitle.textContent = '👥 Senior Management Dashboard';
+                     headerDesc.textContent = 'Oversee team performance, enter KPI data, and review submissions';
+                     break;
+                 case 'admin':
+                     headerTitle.textContent = '⚙️ System Administration Dashboard';
+                     headerDesc.textContent = 'Monitor system health and organizational metrics';
+                     break;
+             }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
+
+

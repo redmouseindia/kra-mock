@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA Performance Management System - Supporting Tables V2 (Simplified)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        .navigation {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+        }
+        .navigation a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 15px;
+            padding: 8px 16px;
+            background-color: white;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .navigation a:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        .table-section {
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 3px solid #e67e22;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            grid-column: 1 / -1;
+        }
+        .table-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 0;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+        .table-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .table-header {
+            background-color: #e67e22;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .table-content {
+            padding: 16px 20px;
+        }
+        .columns-grid { display: block; }
+        .column-item {
+            background-color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 4px solid #e67e22;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #eaecef;
+        }
+        .column-count { color: #7f8c8d; font-size: 0.9em; margin-bottom: 10px; }
+        .note { background:#fff7e6; border:1px solid #ffe58f; padding:10px 12px; border-radius:6px; color:#8c6d1f; font-size:0.92em; margin-bottom:12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 KRA Performance Management System</h1>
+        <div class="subtitle">Supporting Tables V2 (Simplified for Rapid Development)</div>
+
+        <div class="navigation">
+            <a href="primary_tables_v2.html">Primary Tables V2</a>
+            <a href="supporting_tables_v2.html">Supporting Tables V2</a>
+        </div>
+
+        <!-- Minimal Reference Data -->
+        <div class="table-section">
+            <h2 class="section-title">Minimal Reference Data</h2>
+
+            <div class="table-card">
+                <div class="table-header">departments</div>
+                <div class="table-content">
+                    <div class="note">Optional reference for grouping employees and profiles.</div>
+                    <div class="column-count">6 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">department_id</div>
+                        <div class="column-item">department_name</div>
+                        <div class="column-item">department_code</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">grades</div>
+                <div class="table-content">
+                    <div class="note">Lightweight grade master. Use only if needed for profile targeting.</div>
+                    <div class="column-count">6 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">grade_id</div>
+                        <div class="column-item">grade_code</div>
+                        <div class="column-item">grade_name</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payout Runs (Flexible Intervals) -->
+        <div class="table-section">
+            <h2 class="section-title">Payout Runs</h2>
+
+            <div class="table-card">
+                <div class="table-header">payout_runs</div>
+                <div class="table-content">
+                    <div class="note">Allows management to pay at any interval; picks unpaid evaluations up to a cutoff.</div>
+                    <div class="column-count">9 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">run_id</div>
+                        <div class="column-item">run_name</div>
+                        <div class="column-item">cutoff_from (DATE)</div>
+                        <div class="column-item">cutoff_to (DATE)</div>
+                        <div class="column-item">include_profiles (NULLABLE JSON)</div>
+                        <div class="column-item">total_amount</div>
+                        <div class="column-item">status ('draft'|'processed'|'reconciled')</div>
+                        <div class="column-item">processed_by</div>
+                        <div class="column-item">processed_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">payout_run_items</div>
+                <div class="table-content">
+                    <div class="note">Links run to employee evaluations and marks them paid in one go.</div>
+                    <div class="column-count">8 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">item_id</div>
+                        <div class="column-item">run_id</div>
+                        <div class="column-item">evaluation_id</div>
+                        <div class="column-item">employee_id</div>
+                        <div class="column-item">amount_paid</div>
+                        <div class="column-item">payment_reference (NULLABLE)</div>
+                        <div class="column-item">paid_at</div>
+                        <div class="column-item">created_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Views (optional, for reporting later) -->
+        <div class="table-section">
+            <h2 class="section-title">Views (Optional)</h2>
+
+            <div class="table-card">
+                <div class="table-header">v_employee_performance_summary</div>
+                <div class="table-content">
+                    <div class="note">Denormalized view for dashboards; can be built later.</div>
+                    <div class="column-count">10 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">employee_id</div>
+                        <div class="column-item">employee_name</div>
+                        <div class="column-item">profile_name</div>
+                        <div class="column-item">performance_year</div>
+                        <div class="column-item">performance_month</div>
+                        <div class="column-item">total_achieved_weightage</div>
+                        <div class="column-item">profile_plip_score</div>
+                        <div class="column-item">performance_category</div>
+                        <div class="column-item">earned_variable_pay</div>
+                        <div class="column-item">final_pro_rated_pay</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation" style="margin-top: 20px;">
+            <span style="color:#7f8c8d; font-size:0.95em;">V2 prunes currencies, variable pay batches, notifications, audit, and other non-essentials to accelerate MVP.</span>
+        </div>
+    </div>
+</body>
+</html>
+
+

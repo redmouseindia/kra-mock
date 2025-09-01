@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA System • Performance Profiles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #387db6;
+            --primary-light: #4a8bc2;
+            --secondary: #4fc4ba;
+            --secondary-light: #6bccc3;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .header-text p {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(56, 125, 182, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .search-section {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            background: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .profiles-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .section-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            padding: 24px;
+        }
+
+        .profile-card {
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+            position: relative;
+        }
+
+        .profile-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .profile-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .profile-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: var(--gray-50);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-preview {
+            margin-top: 12px;
+        }
+
+        .kpi-preview-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+
+        .kpi-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .kpi-tag {
+            padding: 2px 8px;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .details-panel {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .details-content {
+            padding: 24px;
+        }
+
+        .details-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+        }
+
+        .detail-info {
+            background: var(--gray-50);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: var(--gray-600);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .kpi-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .kpi-name {
+            font-weight: 500;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+        }
+
+        .kpi-weightage {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+
+        .no-selection {
+            text-align: center;
+            color: var(--gray-500);
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .profiles-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .profiles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>🎭 Performance Profiles</h1>
+                    <p>Manage job-specific KPI configurations and assignments</p>
+                </div>
+                <div class="header-actions">
+                    <a href="index.html" class="btn btn-secondary">
+                        🏠 Dashboard
+                    </a>
+                    <button class="btn btn-primary" onclick="createProfile()">
+                        ➕ Create Profile
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-section">
+                <input type="text" class="search-input" placeholder="Search profiles by name, grade, or KPIs..." id="searchInput">
+                <select class="filter-select" id="gradeFilter">
+                    <option value="">All Grades</option>
+                    <option value="g3">G3 - Executive</option>
+                    <option value="g4">G4 - Senior Executive</option>
+                    <option value="g5">G5 - Manager</option>
+                    <option value="g6">G6 - Senior Manager</option>
+                </select>
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="profiles-section">
+                <div class="section-header">
+                    <div class="section-title">Available Profiles</div>
+                    <div class="section-subtitle">Click on a profile to view detailed configuration</div>
+                </div>
+                <div class="profiles-grid" id="profilesGrid">
+                    <!-- Profile 1 -->
+                    <div class="profile-card" onclick="selectProfile('rcm_analyst')" data-name="rcm analyst" data-grade="g4" data-status="active">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">RCM Analyst</div>
+                                <div class="profile-meta">Grade G4 • Active</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('rcm_analyst')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹1,000</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Claims Processing</div>
+                                <div class="kpi-tag">Denial Rate</div>
+                                <div class="kpi-tag">Collection Rate</div>
+                                <div class="kpi-tag">+3 more</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile 2 -->
+                    <div class="profile-card" onclick="selectProfile('team_lead')" data-name="team lead" data-grade="g5" data-status="active">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">Team Lead</div>
+                                <div class="profile-meta">Grade G5 • Active</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('team_lead')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹2,500</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Team Productivity</div>
+                                <div class="kpi-tag">Quality Score</div>
+                                <div class="kpi-tag">Team Attrition</div>
+                                <div class="kpi-tag">+5 more</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile 3 -->
+                    <div class="profile-card" onclick="selectProfile('manager')" data-name="manager" data-grade="g6" data-status="active">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">Manager</div>
+                                <div class="profile-meta">Grade G6 • Active</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('manager')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">10</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹5,000</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Revenue Achievement</div>
+                                <div class="kpi-tag">Cost Management</div>
+                                <div class="kpi-tag">Team Performance</div>
+                                <div class="kpi-tag">+7 more</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile 4 -->
+                    <div class="profile-card" onclick="selectProfile('senior_analyst')" data-name="senior analyst" data-grade="g4" data-status="active">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">Senior Analyst</div>
+                                <div class="profile-meta">Grade G4 • Active</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('senior_analyst')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">7</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹1,500</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Analysis Quality</div>
+                                <div class="kpi-tag">Report Accuracy</div>
+                                <div class="kpi-tag">Client Satisfaction</div>
+                                <div class="kpi-tag">+4 more</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile 5 -->
+                    <div class="profile-card" onclick="selectProfile('junior_analyst')" data-name="junior analyst" data-grade="g3" data-status="active">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">Junior Analyst</div>
+                                <div class="profile-meta">Grade G3 • Active</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('junior_analyst')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">5</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹800</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Task Completion</div>
+                                <div class="kpi-tag">Learning Goals</div>
+                                <div class="kpi-tag">Attendance</div>
+                                <div class="kpi-tag">+2 more</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile 6 -->
+                    <div class="profile-card" onclick="selectProfile('qa_specialist')" data-name="qa specialist" data-grade="g4" data-status="inactive">
+                        <div class="profile-header">
+                            <div>
+                                <div class="profile-name">QA Specialist</div>
+                                <div class="profile-meta">Grade G4 • Inactive</div>
+                            </div>
+                            <div class="profile-actions">
+                                <button class="btn btn-small btn-secondary" onclick="event.stopPropagation(); editProfile('qa_specialist')">Edit</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">KPIs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">₹1,200</div>
+                                <div class="stat-label">Base Pay</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Weightage</div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-preview">
+                            <div class="kpi-preview-title">Key KPIs</div>
+                            <div class="kpi-tags">
+                                <div class="kpi-tag">Quality Score</div>
+                                <div class="kpi-tag">Error Detection</div>
+                                <div class="kpi-tag">Process Improvement</div>
+                                <div class="kpi-tag">+3 more</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-panel">
+                <div class="section-header">
+                    <div class="section-title">Profile Details</div>
+                    <div class="section-subtitle">View detailed configuration</div>
+                </div>
+                <div class="details-content" id="detailsContent">
+                    <div class="no-selection">
+                        Select a profile from the grid to view its detailed configuration including KPI assignments, weightages, and scoring criteria.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedProfile = null;
+
+        const profileData = {
+            'rcm_analyst': {
+                name: 'RCM Analyst',
+                description: 'Revenue Cycle Management operations analyst with focus on claims processing and collections',
+                grade: 'G4 - Senior Executive',
+                basePay: '₹1,000',
+                status: 'Active',
+                kpis: [
+                    { name: 'Claims Processing Volume', weightage: '20%' },
+                    { name: 'Claims Denial Rate', weightage: '20%' },
+                    { name: 'Days in AR', weightage: '20%' },
+                    { name: 'Collection Rate', weightage: '15%' },
+                    { name: 'Attendance Rate', weightage: '15%' },
+                    { name: 'Customer Satisfaction', weightage: '10%' }
+                ]
+            },
+            'team_lead': {
+                name: 'Team Lead',
+                description: 'Operations team leader responsible for team performance and quality oversight',
+                grade: 'G5 - Manager',
+                basePay: '₹2,500',
+                status: 'Active',
+                kpis: [
+                    { name: 'Team Productivity', weightage: '25%' },
+                    { name: 'Quality Score', weightage: '20%' },
+                    { name: 'Team Attrition', weightage: '15%' },
+                    { name: 'Training Completion', weightage: '15%' },
+                    { name: 'Budget Management', weightage: '10%' },
+                    { name: 'Customer Escalations', weightage: '10%' },
+                    { name: 'Process Improvement', weightage: '5%' }
+                ]
+            },
+            'manager': {
+                name: 'Manager',
+                description: 'Senior management role with strategic and operational responsibilities',
+                grade: 'G6 - Senior Manager',
+                basePay: '₹5,000',
+                status: 'Active',
+                kpis: [
+                    { name: 'Revenue Achievement', weightage: '20%' },
+                    { name: 'Cost Management', weightage: '15%' },
+                    { name: 'Team Performance', weightage: '15%' },
+                    { name: 'Strategic Initiatives', weightage: '15%' },
+                    { name: 'Client Satisfaction', weightage: '15%' },
+                    { name: 'Employee Development', weightage: '10%' },
+                    { name: 'Process Optimization', weightage: '10%' }
+                ]
+            },
+            'senior_analyst': {
+                name: 'Senior Analyst',
+                description: 'Advanced analytical role with mentoring responsibilities',
+                grade: 'G4 - Senior Executive',
+                basePay: '₹1,500',
+                status: 'Active',
+                kpis: [
+                    { name: 'Analysis Quality', weightage: '25%' },
+                    { name: 'Report Accuracy', weightage: '20%' },
+                    { name: 'Client Satisfaction', weightage: '15%' },
+                    { name: 'Mentoring Effectiveness', weightage: '15%' },
+                    { name: 'Process Innovation', weightage: '15%' },
+                    { name: 'Attendance Rate', weightage: '10%' }
+                ]
+            },
+            'junior_analyst': {
+                name: 'Junior Analyst',
+                description: 'Entry-level analytical role with focus on learning and development',
+                grade: 'G3 - Executive',
+                basePay: '₹800',
+                status: 'Active',
+                kpis: [
+                    { name: 'Task Completion Rate', weightage: '30%' },
+                    { name: 'Learning Goals Achievement', weightage: '25%' },
+                    { name: 'Attendance Rate', weightage: '20%' },
+                    { name: 'Quality Score', weightage: '15%' },
+                    { name: 'Team Collaboration', weightage: '10%' }
+                ]
+            },
+            'qa_specialist': {
+                name: 'QA Specialist',
+                description: 'Quality assurance specialist focused on process improvement',
+                grade: 'G4 - Senior Executive',
+                basePay: '₹1,200',
+                status: 'Inactive',
+                kpis: [
+                    { name: 'Quality Score', weightage: '25%' },
+                    { name: 'Error Detection Rate', weightage: '20%' },
+                    { name: 'Process Improvement', weightage: '20%' },
+                    { name: 'Training Delivery', weightage: '15%' },
+                    { name: 'Documentation Quality', weightage: '10%' },
+                    { name: 'Compliance Rate', weightage: '10%' }
+                ]
+            }
+        };
+
+        function selectProfile(profileId) {
+            // Remove previous selection
+            document.querySelectorAll('.profile-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Select current profile
+            event.target.closest('.profile-card').classList.add('selected');
+            selectedProfile = profileId;
+
+            // Show profile details
+            showProfileDetails(profileId);
+        }
+
+        function showProfileDetails(profileId) {
+            const profile = profileData[profileId];
+            if (!profile) return;
+
+            const detailsContent = document.getElementById('detailsContent');
+            
+            detailsContent.innerHTML = `
+                <div class="details-title">${profile.name}</div>
+                
+                <div class="detail-section">
+                    <div class="detail-section-title">Basic Information</div>
+                    <div class="detail-info">
+                        <div class="detail-row">
+                            <span class="detail-label">Description:</span>
+                            <span class="detail-value">${profile.description}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Grade:</span>
+                            <span class="detail-value">${profile.grade}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Base Variable Pay:</span>
+                            <span class="detail-value">${profile.basePay}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value">${profile.status}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">KPI Assignments (${profile.kpis.length} KPIs)</div>
+                    <div class="kpi-list">
+                        ${profile.kpis.map(kpi => `
+                            <div class="kpi-item">
+                                <span class="kpi-name">${kpi.name}</span>
+                                <span class="kpi-weightage">${kpi.weightage}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button class="btn btn-primary" onclick="editProfile('${profileId}')">
+                        ✏️ Edit Profile
+                    </button>
+                    <button class="btn btn-secondary" onclick="cloneProfile('${profileId}')">
+                        📋 Clone Profile
+                    </button>
+                </div>
+            `;
+        }
+
+        function editProfile(profileId) {
+            alert(`Edit profile: ${profileId}`);
+        }
+
+        function cloneProfile(profileId) {
+            alert(`Clone profile: ${profileId}`);
+        }
+
+        function createProfile() {
+            alert('Create new profile');
+        }
+
+        // Search and filter functionality
+        function filterProfiles() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const gradeFilter = document.getElementById('gradeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const cards = document.querySelectorAll('.profile-card');
+            
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name');
+                const grade = card.getAttribute('data-grade');
+                const status = card.getAttribute('data-status');
+                
+                const matchesSearch = name.includes(searchTerm);
+                const matchesGrade = !gradeFilter || grade === gradeFilter;
+                const matchesStatus = !statusFilter || status === statusFilter;
+                
+                if (matchesSearch && matchesGrade && matchesStatus) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Add event listeners
+        document.getElementById('searchInput').addEventListener('input', filterProfiles);
+        document.getElementById('gradeFilter').addEventListener('change', filterProfiles);
+        document.getElementById('statusFilter').addEventListener('change', filterProfiles);
+    </script>
+</body>
+</html>

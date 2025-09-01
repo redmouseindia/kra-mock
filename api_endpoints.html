@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA System - API Endpoints (Design Guide)</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin:0; 
+            padding:20px; 
+            background:#f5f7fb; 
+            line-height:1.6; 
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        .container { max-width: 1200px; margin:0 auto; background:#fff; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,.08); overflow:hidden; }
+        .header { background:linear-gradient(135deg, #0fb9b1, #2bcbba); color:#fff; padding:24px; }
+        .header h1 { margin:0 0 6px 0; font-size:24px; }
+        .header p { margin:0; opacity:.9; }
+        .section { padding:24px; border-top:1px solid #eef0f5; }
+        h2 { margin:0 0 12px 0; font-size:18px; color:#2c3e50; }
+        .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap:16px; }
+        .card { background:#fafbff; border:1px solid #e9ecf5; border-radius:10px; padding:16px; }
+        .title { font-weight:600; color:#394b64; margin-bottom:6px; }
+        .meta { font-size:12px; color:#6b7a90; margin-bottom:8px; }
+        .desc { font-size:14px; color:#48556b; }
+        .map { font-size:12px; color:#6b7a90; margin-top:8px; }
+        code { background:#f4f6fb; padding:2px 6px; border-radius:6px; }
+        ul { margin:6px 0 0 18px; }
+        li { margin:4px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>API Endpoints (Design Guide)</h1>
+            <p>.NET Minimal API routes grouped by domain, with DB object mappings. No code here.</p>
+        </div>
+
+        <div class="section">
+            <h2>Auth & Session (context only)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">Middleware: set app.user_id</div>
+                    <div class="meta">Context</div>
+                    <div class="desc">On each request, resolve the signed-in user and call <code>set_config('app.user_id', userId, false)</code> before DB calls.</div>
+                    <div class="map">Maps to: session GUC used by RLS, views, and functions.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Employees & Hierarchy</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">GET /me</div>
+                    <div class="meta">Returns current employee profile.</div>
+                    <div class="map">Views/Tables: employees (RLS), user_accounts</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /me/direct-reports</div>
+                    <div class="meta">Lists first-level reports for the current user.</div>
+                    <div class="map">View: v_employee_direct_reports</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /me/direct-reports/summary?year=YYYY&month=MM</div>
+                    <div class="meta">Direct reports with monthly performance status counts.</div>
+                    <div class="map">View: v_direct_reports_performance_summary</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /me/downline/summary?year=YYYY&month=MM</div>
+                    <div class="meta">Full downline performance (for dashboards; not for review actions).</div>
+                    <div class="map">View: v_employee_downline_performance</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>KPI Entry (Employee)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">GET /profiles/{profileId}/kpis?year=YYYY&month=MM</div>
+                    <div class="meta">List configured KPIs for profile with current month values (drafts included).</div>
+                    <div class="map">Views/Tables: profile_kpi_assignments, kpi_master, employee_kpi_data (RLS)</div>
+                </div>
+                <div class="card">
+                    <div class="title">PUT /kpi-data/{kpiDataId}</div>
+                    <div class="meta">Upsert a KPI’s target/actual for the month (autosave).</div>
+                    <div class="map">Function: upsert_employee_kpi_data; Triggers: autocalc</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /submit-month</div>
+                    <div class="meta">Submit all KPIs for an employee-month for review.</div>
+                    <div class="map">Function: submit_employee_month; Trigger: submit stamp</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Review (Manager)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">GET /employees/{employeeId}/kpi-data?year=YYYY&month=MM</div>
+                    <div class="meta">Fetch KPI rows for a direct report for the month.</div>
+                    <div class="map">Table: employee_kpi_data (RLS by manager)</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /kpi-data/{kpiDataId}/review</div>
+                    <div class="meta">Action = comment | edit | approve | reject; optional new target/actual, reason.</div>
+                    <div class="map">Function: add_kpi_review_action; Trigger: kpi_data_reviews_apply_trg</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Evaluation & Performance</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">GET /employees/{employeeId}/performance-summary?year=YYYY&month=MM</div>
+                    <div class="meta">Monthly rollup (weights, achieved %, profile PLIP, category, pay).</div>
+                    <div class="map">View: v_employee_performance_summary (backed by employee_evaluations)</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /kpi-evaluations/{kpiDataId}</div>
+                    <div class="meta">Detailed PLIP/qualified/weightage per KPI.</div>
+                    <div class="map">View: v_kpi_evaluation_detail (backed by kpi_evaluations)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Payouts (Finance)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">GET /payouts/preview?mode=since_last_run&cutoffFrom&cutoffTo</div>
+                    <div class="meta">List unpaid + approved evaluations that would be paid.</div>
+                    <div class="map">Function: preview_unpaid_approved; View: v_unpaid_approved_evaluations</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /payouts/auto</div>
+                    <div class="meta">Create + process a new payout run with smart defaults.</div>
+                    <div class="map">Function: process_payout_run_auto; Tables: payout_runs, payout_run_items</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /payouts</div>
+                    <div class="meta">Create a payout run (custom cutoff/filter) without processing.</div>
+                    <div class="map">Table: payout_runs</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /payouts/{runId}/process</div>
+                    <div class="meta">Process an existing payout run.</div>
+                    <div class="map">Function: process_payout_run; Tables: payout_runs, payout_run_items</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /payouts/{runId}</div>
+                    <div class="meta">Run header + items and totals.</div>
+                    <div class="map">Views: v_payout_run_summary; Tables: payout_runs, payout_run_items</div>
+                </div>
+                <div class="card">
+                    <div class="title">GET /employees/{employeeId}/payout-history</div>
+                    <div class="meta">Paid items for an employee.</div>
+                    <div class="map">View: v_employee_payout_history</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Admin & Backfills (optional)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">POST /admin/backfill/kpi-evaluations</div>
+                    <div class="meta">Recompute KPI evaluations for a range.</div>
+                    <div class="map">Function: backfill_kpi_evaluations</div>
+                </div>
+                <div class="card">
+                    <div class="title">POST /admin/backfill/employee-evaluations</div>
+                    <div class="meta">Recompute monthly employee aggregates for a range.</div>
+                    <div class="map">Function: backfill_employee_evaluations</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Notes</h2>
+            <ul>
+                <li>Each request sets <code>app.user_id</code> before DB access for RLS and auditing.</li>
+                <li>All write routes call functions; tables stay RLS-protected.</li>
+                <li>Use batch endpoints where possible (submit-month, preview payout) to reduce round-trips.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Angular + PrimeNG (SSR) Contracts</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">List endpoints (PrimeNG DataTable compatible)</div>
+                    <div class="meta">Pagination, sort, filter</div>
+                    <div class="desc">
+                        Accept: <code>?page=1&pageSize=20&sort=field:asc,other:desc&filter[name]=john&filter[status]=submitted</code>.<br/>
+                        Return envelope:
+                        <ul>
+                            <li><code>data</code>: array</li>
+                            <li><code>total</code>: number</li>
+                            <li><code>page</code>, <code>pageSize</code></li>
+                            <li><code>sort</code>, <code>filter</code> (echo)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="title">Server-side paging sources</div>
+                    <div class="meta">Views</div>
+                    <div class="desc">Provide paging views/functions for: direct reports list, performance summary, payout previews. Keep ORDER BY on indexed columns.</div>
+                </div>
+                <div class="card">
+                    <div class="title">Caching & SSR</div>
+                    <div class="meta">HTTP</div>
+                    <div class="desc">Add <code>ETag</code>/<code>Last-Modified</code> to GETs; support <code>If-None-Match</code> to speed SSR and navigations.</div>
+                </div>
+                <div class="card">
+                    <div class="title">Error shape</div>
+                    <div class="meta">Uniform</div>
+                    <div class="desc">Return <code>{ message, code, details? }</code> to drive PrimeNG toasts/dialogs.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

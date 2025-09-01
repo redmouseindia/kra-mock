@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA System • Monthly KPI Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #387db6;
+            --primary-light: #4a8bc2;
+            --secondary: #4fc4ba;
+            --secondary-light: #6bccc3;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, var(--gray-800), var(--gray-900));
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .employee-details h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .employee-meta {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            display: flex;
+            gap: 16px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-indicator {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-draft {
+            background: rgba(249, 115, 22, 0.2);
+            color: #f97316;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .main-section {
+            display: grid;
+            gap: 24px;
+        }
+
+        .header-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .header-text p {
+            color: var(--gray-600);
+            margin-bottom: 16px;
+        }
+
+        .progress-bar {
+            background: var(--gray-200);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .kpi-table {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .auto-save-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+
+        .save-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .kpi-grid {
+            display: grid;
+            gap: 2px;
+            background: var(--gray-200);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr 1fr 1fr 1fr 100px;
+            background: white;
+            align-items: center;
+            min-height: 60px;
+        }
+
+        .kpi-row.header {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-cell {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .kpi-name-cell {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .kpi-name {
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 2px;
+        }
+
+        .kpi-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .formula-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .formula-higher {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .formula-lower {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .formula-equal {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .input-field {
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(56, 125, 182, 0.1);
+        }
+
+        .readonly-field {
+            background: var(--gray-100);
+            color: var(--gray-600);
+            cursor: not-allowed;
+            border-color: var(--gray-300);
+        }
+
+        .plip-score {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            min-width: 40px;
+        }
+
+        .score-1 { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .score-2 { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .score-3 { background: #fefce8; color: #ca8a04; border: 1px solid #fde68a; }
+        .score-4 { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .score-5 { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .sidebar {
+            display: grid;
+            gap: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+        }
+
+        .summary-stats {
+            display: grid;
+            gap: 16px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .last-month-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .last-month-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .kpi-reference {
+            display: grid;
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+
+        .kpi-ref-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--gray-50);
+            border-radius: 6px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 20px 24px;
+            background: var(--gray-50);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(56, 125, 182, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-row {
+                grid-template-columns: 2fr 1fr 1fr 1fr 80px;
+                font-size: 0.8rem;
+            }
+
+            .input-field {
+                width: 60px;
+                padding: 6px 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .kpi-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding: 16px;
+                border-bottom: 1px solid var(--gray-200);
+            }
+
+            .kpi-cell {
+                justify-content: space-between;
+                padding: 4px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="employee-info">
+                <div class="avatar">JS</div>
+                <div class="employee-details">
+                    <h3>John Smith</h3>
+                    <div class="employee-meta">
+                        <span>RCM Analyst</span>
+                        <span>•</span>
+                        <span>January 2024</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="status-indicator status-draft">Draft</div>
+            <a href="ui_dashboard.html" class="nav-btn">📊 Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-section">
+            <div class="header-card">
+                <div class="header-text">
+                    <h1>📝 Monthly KPI Entry - January 2024</h1>
+                    <p>Enter your actual performance values. Changes are auto-saved.</p>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 67%"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressText">4 of 6 KPIs completed</span>
+                    <span id="progressPercentage">67%</span>
+                </div>
+            </div>
+
+            <div class="kpi-table">
+                <div class="table-header">
+                    <div class="table-title">KPI Performance Entry</div>
+                    <div class="auto-save-indicator">
+                        <div class="save-dot"></div>
+                        <span>Auto-saving changes</span>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <!-- Header Row -->
+                    <div class="kpi-row header">
+                        <div class="kpi-cell kpi-name-cell">KPI Name</div>
+                        <div class="kpi-cell">Weight</div>
+                        <div class="kpi-cell">Target</div>
+                        <div class="kpi-cell">Actual</div>
+                        <div class="kpi-cell">Achieved%</div>
+                        <div class="kpi-cell">PLIP Score</div>
+                        <div class="kpi-cell">Weightage</div>
+                        <div class="kpi-cell">Status</div>
+                    </div>
+
+                    <!-- KPI 1: Claims Processing Volume -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Claims Processing Volume</div>
+                                <div class="kpi-meta">Claims/Day • <span class="formula-badge formula-higher">Higher</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">20%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="1000" step="10" onchange="calculateKPI(1)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="920" step="10" onchange="calculateKPI(1)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved1" value="92.0%" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score score-3" id="plip1">3</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage1">12%</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-completed">Completed</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Claims Denial Rate -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Claims Denial Rate</div>
+                                <div class="kpi-meta">Percentage • <span class="formula-badge formula-lower">Lower</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">20%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="8.0" step="0.1" onchange="calculateKPI(2)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="10.5" step="0.1" onchange="calculateKPI(2)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved2" value="76.2%" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score score-3" id="plip2">3</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage2">0%</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-completed">Completed</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Days in AR -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Days in Accounts Receivable</div>
+                                <div class="kpi-meta">Days • <span class="formula-badge formula-lower">Lower</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">20%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="45" step="1" onchange="calculateKPI(3)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="38" step="1" onchange="calculateKPI(3)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved3" value="118.4%" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score score-4" id="plip3">4</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage3">16%</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-completed">Completed</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Collection Rate -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Collection Rate</div>
+                                <div class="kpi-meta">Percentage • <span class="formula-badge formula-higher">Higher</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">15%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="92.0" step="0.1" onchange="calculateKPI(4)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="88.0" step="0.1" onchange="calculateKPI(4)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved4" value="95.7%" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score score-4" id="plip4">4</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage4">12%</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-completed">Completed</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5: Attendance Rate -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Attendance Rate</div>
+                                <div class="kpi-meta">Percentage • <span class="formula-badge formula-higher">Higher</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">10%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="95.0" step="0.1" onchange="calculateKPI(5)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="" step="0.1" onchange="calculateKPI(5)" placeholder="Enter">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved5" value="-" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score" id="plip5">-</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage5">-</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-pending">Pending</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 6: Budget Utilization -->
+                    <div class="kpi-row">
+                        <div class="kpi-cell kpi-name-cell">
+                            <div>
+                                <div class="kpi-name">Budget Utilization</div>
+                                <div class="kpi-meta">Percentage • <span class="formula-badge formula-equal">Equal</span></div>
+                            </div>
+                        </div>
+                        <div class="kpi-cell">10%</div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="100.0" step="0.1" onchange="calculateKPI(6)">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="number" class="input-field" value="" step="0.1" onchange="calculateKPI(6)" placeholder="Enter">
+                        </div>
+                        <div class="kpi-cell">
+                            <input type="text" class="input-field readonly-field" id="achieved6" value="-" readonly>
+                        </div>
+                        <div class="kpi-cell">
+                            <div class="plip-score" id="plip6">-</div>
+                        </div>
+                        <div class="kpi-cell" id="weightage6">-</div>
+                        <div class="kpi-cell">
+                            <div class="status-badge status-pending">Pending</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="saveDraft()">
+                        💾 Save as Draft
+                    </button>
+                    <button class="btn btn-primary" id="submitBtn" onclick="submitMonth()">
+                        📤 Submit for Review
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="summary-card">
+                <div class="summary-title">📊 Current Summary</div>
+                <div class="summary-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Total KPIs</span>
+                        <span class="stat-value">6</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="completedCount">4</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Pending</span>
+                        <span class="stat-value" id="pendingCount">2</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total Weightage</span>
+                        <span class="stat-value" id="totalWeightage">40%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Projected Pay</span>
+                        <span class="stat-value" id="projectedPay">₹400</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="last-month-card">
+                <div class="last-month-title">📋 Last Month Reference (Dec 2023)</div>
+                <div class="kpi-reference">
+                    <div class="kpi-ref-item">
+                        <span>Claims Processing</span>
+                        <span>20% (16%)</span>
+                    </div>
+                    <div class="kpi-ref-item">
+                        <span>Claims Denial Rate</span>
+                        <span>20% (0%)</span>
+                    </div>
+                    <div class="kpi-ref-item">
+                        <span>Days in AR</span>
+                        <span>20% (16%)</span>
+                    </div>
+                    <div class="kpi-ref-item">
+                        <span>Collection Rate</span>
+                        <span>15% (12%)</span>
+                    </div>
+                    <div class="kpi-ref-item">
+                        <span>Attendance Rate</span>
+                        <span>10% (10%)</span>
+                    </div>
+                    <div class="kpi-ref-item">
+                        <span>Budget Utilization</span>
+                        <span>10% (8%)</span>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray-200); font-size: 0.875rem; color: var(--gray-600);">
+                    <strong>Last Month Total:</strong> 62% (₹620)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const kpiConfigs = {
+            1: { weightage: 20, formula: 'higher', qualify: 85 },
+            2: { weightage: 20, formula: 'lower', qualify: 8 },
+            3: { weightage: 20, formula: 'lower', qualify: 45 },
+            4: { weightage: 15, formula: 'higher', qualify: 90 },
+            5: { weightage: 10, formula: 'higher', qualify: 95 },
+            6: { weightage: 10, formula: 'equal', qualify: 80 }
+        };
+
+        function calculateKPI(kpiNum) {
+            const config = kpiConfigs[kpiNum];
+            const inputs = document.querySelectorAll(`input[onchange="calculateKPI(${kpiNum})"]`);
+            const target = parseFloat(inputs[0].value);
+            const actual = parseFloat(inputs[1].value);
+
+            if (!target || !actual) {
+                document.getElementById(`achieved${kpiNum}`).value = '-';
+                document.getElementById(`plip${kpiNum}`).textContent = '-';
+                document.getElementById(`plip${kpiNum}`).className = 'plip-score';
+                document.getElementById(`weightage${kpiNum}`).textContent = '-';
+                return;
+            }
+
+            let achieved;
+            if (config.formula === 'higher') {
+                achieved = (actual / target) * 100;
+            } else if (config.formula === 'lower') {
+                achieved = (target / actual) * 100;
+            } else if (config.formula === 'equal') {
+                achieved = (1 - Math.abs(actual - target) / target) * 100;
+            }
+
+            // Calculate PLIP Score (simplified)
+            let plipScore;
+            if (achieved < 80) plipScore = 1;
+            else if (achieved < 90) plipScore = 2;
+            else if (achieved < 100) plipScore = 3;
+            else if (achieved < 110) plipScore = 4;
+            else plipScore = 5;
+
+            // Check qualification
+            let qualified;
+            if (config.formula === 'lower') {
+                qualified = actual <= config.qualify;
+            } else {
+                qualified = achieved >= config.qualify;
+            }
+
+            const achievedWeightage = qualified ? (plipScore / 5) * config.weightage : 0;
+
+            // Update UI
+            document.getElementById(`achieved${kpiNum}`).value = achieved.toFixed(1) + '%';
+            document.getElementById(`plip${kpiNum}`).textContent = plipScore;
+            document.getElementById(`plip${kpiNum}`).className = `plip-score score-${plipScore}`;
+            document.getElementById(`weightage${kpiNum}`).textContent = achievedWeightage.toFixed(0) + '%';
+
+            // Update status
+            const statusCell = inputs[1].closest('.kpi-row').querySelector('.status-badge');
+            statusCell.textContent = 'Completed';
+            statusCell.className = 'status-badge status-completed';
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let completed = 0;
+            let totalWeightage = 0;
+
+            for (let i = 1; i <= 6; i++) {
+                const weightageText = document.getElementById(`weightage${i}`).textContent;
+                if (weightageText !== '-') {
+                    completed++;
+                    totalWeightage += parseFloat(weightageText);
+                }
+            }
+
+            const pending = 6 - completed;
+            const projectedPay = Math.round((totalWeightage / 100) * 1000);
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('totalWeightage').textContent = totalWeightage.toFixed(0) + '%';
+            document.getElementById('projectedPay').textContent = '₹' + projectedPay;
+
+            // Update progress
+            const progress = (completed / 6) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${completed} of 6 KPIs completed`;
+            document.getElementById('progressPercentage').textContent = Math.round(progress) + '%';
+
+            // Enable submit button if all completed
+            const submitBtn = document.getElementById('submitBtn');
+            if (completed === 6) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.6';
+            }
+        }
+
+        function saveDraft() {
+            alert('Draft saved successfully!');
+        }
+
+        function submitMonth() {
+            if (confirm('Submit this month for manager review?')) {
+                alert('Month submitted for review!');
+                window.location.href = 'ui_dashboard.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSummary();
+        });
+    </script>
+</body>
+</html>

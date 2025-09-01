@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA System • KPI Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #387db6;
+            --primary-light: #4a8bc2;
+            --secondary: #4fc4ba;
+            --secondary-light: #6bccc3;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-300) transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .header-text p {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(56, 125, 182, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .content-panel {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .panel-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            background: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .kpi-table th {
+            text-align: left;
+            padding: 16px;
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+            vertical-align: middle;
+        }
+
+        .kpi-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .formula-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .formula-higher {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .formula-lower {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .formula-equal {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .btn-edit {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-view {
+            background: var(--accent);
+            color: white;
+        }
+
+        .scoring-section {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--gray-50);
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .scoring-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .help-text {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-400);
+            padding: 4px;
+        }
+
+        .close-btn:hover {
+            color: var(--gray-600);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .range-inputs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .range-input-group {
+            text-align: center;
+        }
+
+        .range-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .range-input {
+            width: 100%;
+            padding: 8px;
+            text-align: center;
+            font-weight: 600;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .score-1 { border-color: #ef4444; }
+        .score-2 { border-color: #f97316; }
+        .score-3 { border-color: #eab308; }
+        .score-4 { border-color: #22c55e; }
+        .score-5 { border-color: #10b981; }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .range-inputs {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>🎯 KPI Management</h1>
+                    <p>Create, configure KPIs and manage their scoring configurations</p>
+                </div>
+                <div class="header-actions">
+                    <a href="index.html" class="btn btn-secondary">
+                        🏠 Dashboard
+                    </a>
+                    <button class="btn btn-primary" onclick="openModal('kpiModal')">
+                        ➕ Add New KPI
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Total KPIs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">20</div>
+                    <div class="stat-label">Active KPIs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Higher is Better</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📉</div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Lower is Better</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Equal to Target</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-panel">
+                <div class="panel-header">
+                    <div class="panel-title">KPI Library</div>
+                    <div class="panel-subtitle">Manage your organization's Key Performance Indicators</div>
+                </div>
+                <div class="panel-body">
+                    <div class="search-section">
+                        <input type="text" class="search-input" placeholder="Search KPIs by name, code, or category...">
+                        <select class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="revenue">Revenue</option>
+                            <option value="operational">Operational</option>
+                            <option value="quality">Quality</option>
+                            <option value="customer">Customer</option>
+                            <option value="financial">Financial</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="">All Formulas</option>
+                            <option value="higher">Higher is Better</option>
+                            <option value="lower">Lower is Better</option>
+                            <option value="equal">Equal to Target</option>
+                        </select>
+                    </div>
+
+                    <table class="kpi-table">
+                        <thead>
+                            <tr>
+                                <th>KPI Name</th>
+                                <th>Code</th>
+                                <th>Category</th>
+                                <th>Formula</th>
+                                <th>Unit</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr onclick="selectKpiForScoring('CPV_001', 'Claims Processing Volume', 'higher')">
+                                <td>
+                                    <div style="font-weight: 600;">Claims Processing Volume</div>
+                                    <div style="font-size: 0.75rem; color: var(--gray-500);">Number of claims processed per day</div>
+                                </td>
+                                <td><code>CPV_001</code></td>
+                                <td>Operational</td>
+                                <td><span class="formula-badge formula-higher">Higher</span></td>
+                                <td>Claims/Day</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-small btn-edit" onclick="event.stopPropagation(); editKpi('CPV_001')">Edit</button>
+                                        <button class="btn btn-small btn-delete" onclick="event.stopPropagation(); deleteKpi('CPV_001')">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr onclick="selectKpiForScoring('CDR_002', 'Claims Denial Rate', 'lower')">
+                                <td>
+                                    <div style="font-weight: 600;">Claims Denial Rate</div>
+                                    <div style="font-size: 0.75rem; color: var(--gray-500);">Percentage of claims denied</div>
+                                </td>
+                                <td><code>CDR_002</code></td>
+                                <td>Quality</td>
+                                <td><span class="formula-badge formula-lower">Lower</span></td>
+                                <td>Percentage</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-small btn-edit" onclick="event.stopPropagation(); editKpi('CDR_002')">Edit</button>
+                                        <button class="btn btn-small btn-delete" onclick="event.stopPropagation(); deleteKpi('CDR_002')">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr onclick="selectKpiForScoring('BUD_003', 'Budget Utilization', 'equal')">
+                                <td>
+                                    <div style="font-weight: 600;">Budget Utilization</div>
+                                    <div style="font-size: 0.75rem; color: var(--gray-500);">Percentage of budget utilized</div>
+                                </td>
+                                <td><code>BUD_003</code></td>
+                                <td>Financial</td>
+                                <td><span class="formula-badge formula-equal">Equal</span></td>
+                                <td>Percentage</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-small btn-edit" onclick="event.stopPropagation(); editKpi('BUD_003')">Edit</button>
+                                        <button class="btn btn-small btn-delete" onclick="event.stopPropagation(); deleteKpi('BUD_003')">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="content-panel">
+                <div class="panel-header">
+                    <div class="panel-title">Scoring Configuration</div>
+                    <div class="panel-subtitle">Configure PLIP scoring for selected KPI</div>
+                </div>
+                <div class="panel-body">
+                    <div id="scoringConfig" style="display: none;">
+                        <div style="background: #eff6ff; border-left: 4px solid var(--primary); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: var(--gray-900); margin-bottom: 8px;" id="formulaTitle">Select a KPI</div>
+                            <div style="font-family: 'Monaco', 'Menlo', monospace; background: white; padding: 8px 12px; border-radius: 6px; font-size: 0.875rem; color: var(--gray-700); margin: 8px 0;" id="formulaText">Click on a KPI row to configure its scoring</div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label class="form-label">Min Score Range</label>
+                                <input type="number" class="form-input" id="minRange" step="0.1" onchange="updateScoreRanges()">
+                                <div class="help-text">Lowest % for PLIP Score 1</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Max Score Range</label>
+                                <input type="number" class="form-input" id="maxRange" step="0.1" onchange="updateScoreRanges()">
+                                <div class="help-text">Highest % for PLIP Score 5</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Qualification Criteria</label>
+                                <input type="number" class="form-input" id="qualifyCriteria" step="0.1">
+                                <div class="help-text">Min % to be qualified</div>
+                            </div>
+                        </div>
+
+                        <div class="range-inputs">
+                            <div class="range-input-group">
+                                <div class="range-label">Score 1</div>
+                                <input type="text" class="range-input score-1" id="range1" readonly>
+                            </div>
+                            <div class="range-input-group">
+                                <div class="range-label">Score 2</div>
+                                <input type="text" class="range-input score-2" id="range2" readonly>
+                            </div>
+                            <div class="range-input-group">
+                                <div class="range-label">Score 3</div>
+                                <input type="text" class="range-input score-3" id="range3" readonly>
+                            </div>
+                            <div class="range-input-group">
+                                <div class="range-label">Score 4</div>
+                                <input type="text" class="range-input score-4" id="range4" readonly>
+                            </div>
+                            <div class="range-input-group">
+                                <div class="range-label">Score 5</div>
+                                <input type="text" class="range-input score-5" id="range5" readonly>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-top: 24px;">
+                            <button class="btn btn-primary" onclick="saveScoringConfig()">
+                                💾 Save Configuration
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetConfig()">
+                                🔄 Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="noKpiSelected" style="text-align: center; color: var(--gray-500); padding: 40px 20px;">
+                        Select a KPI from the table above to configure its scoring ranges and qualification criteria.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Modal -->
+    <div id="kpiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New KPI</h3>
+                <button class="close-btn" onclick="closeModal('kpiModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="kpiForm">
+                    <div class="form-group">
+                        <label class="form-label">KPI Name *</label>
+                        <input type="text" class="form-input" placeholder="e.g., Claims Processing Volume" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">KPI Code *</label>
+                            <input type="text" class="form-input" placeholder="e.g., CPV_001" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="revenue">Revenue</option>
+                                <option value="operational">Operational</option>
+                                <option value="quality">Quality</option>
+                                <option value="customer">Customer</option>
+                                <option value="financial">Financial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" placeholder="Detailed description of what this KPI measures..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Formula Type *</label>
+                            <select class="form-select" required>
+                                <option value="">Select Formula</option>
+                                <option value="higher">Higher is Better</option>
+                                <option value="lower">Lower is Better</option>
+                                <option value="equal">Equal to Target is Best</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Measurement Unit *</label>
+                            <input type="text" class="form-input" placeholder="e.g., Claims/Day, %, Score" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('kpiModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveKpi()">Save KPI</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedKpi = null;
+
+        function selectKpiForScoring(code, name, formula) {
+            selectedKpi = { code, name, formula };
+            
+            // Update formula explanation
+            const formulas = {
+                'higher': {
+                    title: 'Higher is Better Formula',
+                    text: 'Achieved% = (Actual Value ÷ Target Value) × 100'
+                },
+                'lower': {
+                    title: 'Lower is Better Formula',
+                    text: 'Achieved% = (Target Value ÷ Actual Value) × 100'
+                },
+                'equal': {
+                    title: 'Equal to Target is Best Formula',
+                    text: 'Achieved% = (1 - |Actual - Target| ÷ Target) × 100'
+                }
+            };
+
+            const config = formulas[formula];
+            document.getElementById('formulaTitle').textContent = config.title + ' - ' + name;
+            document.getElementById('formulaText').textContent = config.text;
+
+            // Load configuration
+            loadKpiConfiguration(code);
+
+            // Show configuration section
+            document.getElementById('scoringConfig').style.display = 'block';
+            document.getElementById('noKpiSelected').style.display = 'none';
+
+            // Highlight selected row
+            document.querySelectorAll('.kpi-table tbody tr').forEach(row => {
+                row.style.backgroundColor = '';
+            });
+            event.target.closest('tr').style.backgroundColor = '#eff6ff';
+        }
+
+        function loadKpiConfiguration(kpiCode) {
+            const configs = {
+                'CPV_001': { min: 80, max: 120, qualify: 85 },
+                'CDR_002': { min: 5, max: 15, qualify: 8 },
+                'BUD_003': { min: 0, max: 100, qualify: 80 }
+            };
+
+            const config = configs[kpiCode] || { min: 80, max: 120, qualify: 85 };
+            
+            document.getElementById('minRange').value = config.min;
+            document.getElementById('maxRange').value = config.max;
+            document.getElementById('qualifyCriteria').value = config.qualify;
+
+            updateScoreRanges();
+        }
+
+        function updateScoreRanges() {
+            const minRange = parseFloat(document.getElementById('minRange').value);
+            const maxRange = parseFloat(document.getElementById('maxRange').value);
+
+            if (!minRange || !maxRange) return;
+
+            const range = maxRange - minRange;
+            const step = range / 5;
+
+            const ranges = [
+                `< ${minRange}%`,
+                `${minRange}-${(minRange + step).toFixed(1)}%`,
+                `${(minRange + step).toFixed(1)}-${(minRange + 2*step).toFixed(1)}%`,
+                `${(minRange + 2*step).toFixed(1)}-${(minRange + 3*step).toFixed(1)}%`,
+                `${(minRange + 3*step).toFixed(1)}-${maxRange}%`
+            ];
+
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`range${i}`).value = ranges[i-1];
+            }
+        }
+
+        function saveScoringConfig() {
+            if (!selectedKpi) {
+                alert('Please select a KPI first');
+                return;
+            }
+
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '💾 Saving...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                alert(`Scoring configuration saved for ${selectedKpi.name}!`);
+            }, 1500);
+        }
+
+        function resetConfig() {
+            if (selectedKpi) {
+                loadKpiConfiguration(selectedKpi.code);
+            }
+        }
+
+        function editKpi(kpiCode) {
+            openModal('kpiModal');
+            document.querySelector('.modal-title').textContent = `Edit KPI: ${kpiCode}`;
+        }
+
+        function deleteKpi(kpiCode) {
+            if (confirm(`Are you sure you want to delete KPI: ${kpiCode}?`)) {
+                alert(`KPI ${kpiCode} deleted successfully!`);
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function saveKpi() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                closeModal('kpiModal');
+                alert('KPI saved successfully!');
+                document.getElementById('kpiForm').reset();
+            }, 1500);
+        }
+
+        // Search functionality
+        document.querySelector('.search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.kpi-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>

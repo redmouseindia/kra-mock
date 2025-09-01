@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA System - Database Objects (Design Guide)</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin:0; 
+            padding:20px; 
+            background:#f5f7fb; 
+            line-height:1.6; 
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        .container { max-width: 1200px; margin:0 auto; background:#fff; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,.08); overflow:hidden; }
+        .header { background:linear-gradient(135deg, #6a11cb, #2575fc); color:#fff; padding:24px; }
+        .header h1 { margin:0 0 6px 0; font-size:24px; }
+        .header p { margin:0; opacity:.9; }
+        .section { padding:24px; border-top:1px solid #eef0f5; }
+        h2 { margin:0 0 12px 0; font-size:18px; color:#2c3e50; }
+        .note { background:#f0f7ff; border:1px solid #d6e4ff; color:#264b86; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:14px; }
+        .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
+        .card { background:#fafbff; border:1px solid #e9ecf5; border-radius:10px; padding:16px; }
+        .title { font-weight:600; color:#394b64; margin-bottom:6px; }
+        .meta { font-size:12px; color:#6b7a90; margin-bottom:8px; }
+        .desc { font-size:14px; color:#48556b; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; margin-right:6px; }
+        .internal { background:#eaf7e9; color:#226d1e; border:1px solid #c5e6c3; }
+        .external { background:#fff7e6; color:#8a5a00; border:1px solid #ffe2a8; }
+        .callout { margin-top:8px; font-size:12px; color:#6b7a90; }
+        ul { margin:6px 0 0 18px; }
+        li { margin:4px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Database Objects (Enums, Triggers, Functions, Views)</h1>
+            <p>PostgreSQL design guide for KPI/KRA V2 schema. No SQL here; implementation to follow.</p>
+        </div>
+
+        <div class="section">
+            <h2>Enums</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">formula_code_enum</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Values: 'higher' | 'lower' | 'equal'. Used in <code>kpi_master.formula_code</code> and compute helpers.</div>
+                </div>
+                <div class="card">
+                    <div class="title">kpi_status_enum</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Values: 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected'. Used in <code>employee_kpi_data.current_status</code>.</div>
+                </div>
+                <div class="card">
+                    <div class="title">review_action_enum</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Values: 'comment' | 'edit' | 'approve' | 'reject'. Used in <code>kpi_data_reviews.action</code>.</div>
+                </div>
+                <div class="card">
+                    <div class="title">payout_status_enum</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Values: 'draft' | 'processed' | 'reconciled'. Used in <code>payout_runs.status</code>.</div>
+                </div>
+            </div>
+            <div class="note">App sets current user via <code>set_config('app.user_id','<id>',false)</code> so triggers can audit actors.</div>
+        </div>
+
+        <div class="section">
+            <h2>Triggers</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">set_timestamps_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: all</div>
+                    <div class="desc">BEFORE INSERT/UPDATE—maintains <code>created_at</code>/<code>updated_at</code>.</div>
+                </div>
+                <div class="card">
+                    <div class="title">employees_manager_self_check_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: employees</div>
+                    <div class="desc">Prevents <code>manager_id = employee_id</code>; ensures valid reporting line.</div>
+                </div>
+                <div class="card">
+                    <div class="title">employee_kpi_submit_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: employee_kpi_data</div>
+                    <div class="desc">On status change draft/rejected → submitted, stamps <code>submitted_by</code>/<code>submitted_at</code>.</div>
+                </div>
+                <div class="card">
+                    <div class="title">employee_kpi_lock_on_approved_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: employee_kpi_data</div>
+                    <div class="desc">Blocks direct edits to target/actual when status is approved; force review flow.</div>
+                </div>
+                <div class="card">
+                    <div class="title">employee_kpi_autocalc_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: employee_kpi_data</div>
+                    <div class="desc">Recomputes <code>achieved_percentage</code> when target/actual change using compute helper.</div>
+                </div>
+                <div class="card">
+                    <div class="title">kpi_data_reviews_apply_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: kpi_data_reviews</div>
+                    <div class="desc">After review inserted: updates KPI status, applies edits, triggers KPI evaluation on approve.</div>
+                </div>
+                <div class="card">
+                    <div class="title">employee_kpi_eval_sync_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: employee_kpi_data</div>
+                    <div class="desc">When status becomes approved, upserts KPI evaluation; otherwise can remove pending eval.</div>
+                </div>
+                <div class="card">
+                    <div class="title">kpi_eval_aggregate_employee_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: kpi_evaluations</div>
+                    <div class="desc">On KPI eval change, recomputes monthly employee evaluation aggregates.</div>
+                </div>
+                <div class="card">
+                    <div class="title">profile_weightage_check_trg()</div>
+                    <div class="meta"><span class="badge internal">Internal</span> Tables: profile_kpi_assignments</div>
+                    <div class="desc">Enforces total weightage = 100% per profile.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Core Functions (App-Facing)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">upsert_employee_kpi_data(...)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Create/update monthly KPI row in draft; triggers will compute achieved%. Scope: <strong>per KPI, per employee, per month</strong>.</div>
+                    <div class="callout">Frontend: Save button on KPI edit form calls this per KPI/month.</div>
+                </div>
+                <div class="card">
+                    <div class="title">submit_employee_kpi_data(kpi_data_id, actor_id)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Moves draft/rejected → submitted and stamps submitter. Preferred usage: <strong>submit all KPIs for the employee-month together</strong> (provide a bulk submit API).</div>
+                    <div class="callout">Frontend: “Submit Month for Review” triggers bulk submit of all KPIs.</div>
+                </div>
+                <div class="card">
+                    <div class="title">submit_employee_month(employee_id, profile_id, perf_year, perf_month)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Bulk transition: moves all draft/rejected KPI rows for the employee-month to submitted (validates mandatory KPIs present).</div>
+                    <div class="callout">Frontend: Single submit action at month level.</div>
+                </div>
+                <div class="card">
+                    <div class="title">add_kpi_review_action(kpi_data_id, reviewer_id, action, ...)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Supervisor comment/edit/approve/reject; applies edits and advances status.</div>
+                    <div class="callout">Frontend: Manager review panel with approve/reject/edit/comment.</div>
+                </div>
+                <div class="card">
+                    <div class="title">reopen_approved_kpi(kpi_data_id, reviewer_id, reason)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Optional: re-opens an approved KPI back to under_review with a justification.</div>
+                    <div class="callout">Frontend: Admin/manager “Re-open” action (if allowed by policy).</div>
+                </div>
+                <div class="card">
+                    <div class="title">preview_unpaid_approved(cutoff_from, cutoff_to, include_profiles)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Read-only preview of evaluations that would be paid by a run with the given window/filters.</div>
+                    <div class="callout">Frontend: Show batch preview before processing payout.</div>
+                </div>
+                <div class="card">
+                    <div class="title">process_payout_run_auto(run_name, include_profiles, mode)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Creates a payout run with smart cutoff dates and processes it immediately.</div>
+                    <div class="callout">Frontend: “Pay all unpaid (since last run)” one-click action.</div>
+                </div>
+                <div class="card">
+                    <div class="title">process_payout_run(run_id)</div>
+                    <div class="meta"><span class="badge external">External</span></div>
+                    <div class="desc">Processes an existing payout run configured by an operator.</div>
+                    <div class="callout">Frontend: Run details page → “Process Now”.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Compute & Aggregate Helpers (Internal)</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">compute_achieved_percentage(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Implements HIGHER/LOWER/EQUAL formula math; used by autocalc and evaluations.</div>
+                </div>
+                <div class="card">
+                    <div class="title">compute_kpi_qualification(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Determines qualified flag using scoring config and formula type.</div>
+                </div>
+                <div class="card">
+                    <div class="title">compute_plip_score_from_ranges(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Maps achieved/actual to 1–5 PLIP score using min/max and KPI rules.</div>
+                </div>
+                <div class="card">
+                    <div class="title">upsert_kpi_evaluation(kpi_data_id)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Calculates and stores KPI-level PLIP, qualified flag, and achieved weightage.</div>
+                </div>
+                <div class="card">
+                    <div class="title">compute_profile_plip_score(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Converts total achieved weightage to 1–5 profile score (capped at 100%).</div>
+                </div>
+                <div class="card">
+                    <div class="title">compute_pro_rata_percentage(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Monthly pro‑rata calculation based on date of joining and month length.</div>
+                </div>
+                <div class="card">
+                    <div class="title">recompute_employee_evaluation(...)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Aggregates qualifying KPI evaluations to monthly employee totals and pay.</div>
+                </div>
+                <div class="card">
+                    <div class="title">find_unpaid_approved_evaluations(cutoff_from, cutoff_to, include_profiles)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Selector used by payout processors to fetch approved & unpaid evaluations for a window.</div>
+                </div>
+                <div class="card">
+                    <div class="title">backfill_kpi_evaluations(employee_id, from_year, from_month, to_year, to_month)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Admin utility: recompute KPI evaluations across a range (after config changes).</div>
+                </div>
+                <div class="card">
+                    <div class="title">backfill_employee_evaluations(employee_id, from_year, from_month, to_year, to_month)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Admin utility: recompute employee monthly aggregates across a range.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Operational Views</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">v_profile_kpi_config</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Profile → KPI map with weightage and per‑KPI scoring/qualification context.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_kpi_data_with_reviews</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Latest status of KPI data plus last review snapshot and reason/comment.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_kpi_evaluation_detail</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">KPI inputs, achieved %, PLIP, qualified, and achieved weightage per KPI.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_employee_performance_summary</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Monthly summary per employee/profile: totals, profile score, category, pay.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_unpaid_approved_evaluations</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Preview of approved + unpaid evaluations as of today (or a date).</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_payout_run_summary</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Payout run totals, item counts, and status overview.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_employee_payout_history</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Per‑employee listing of paid items with references.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_direct_reports_paged</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">SSR-friendly list view for PrimeNG: supports server-side paging/sort/filter via function params or WHERE clauses (manager_id = current employee).</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_performance_summary_paged</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">SSR-friendly summary view (employee/month) with indexable sort keys; used by data tables.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_payout_preview_paged</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">SSR-friendly view of unpaid+approved evaluations for preview lists with pagination.</div>
+                </div>
+                <div class="card">
+                    <div class="title">v_employee_downline_performance</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Performance summary rows for the signed‑in employee’s full downline (recursive via <code>employees.manager_id</code>). Typically implemented as a security‑definer view/function that filters by <code>current_setting('app.user_id')</code> or via RLS.</div>
+                    <div class="callout">Frontend: Manager dashboard uses this to list all direct and indirect reports’ monthly performance.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Security & RLS</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">Session user context</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">App sets <code>set_config('app.user_id','&lt;id&gt;',false)</code> per request/Txn. Views/functions read it to filter by actor.</div>
+                </div>
+                <div class="card">
+                    <div class="title">Security‑definer wrappers</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Expose read views (e.g., direct reports, downline) via security‑definer or RLS‑protected views to avoid leaking other data.</div>
+                </div>
+                <div class="card">
+                    <div class="title">Row‑Level Security (RLS)</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">Optional: enforce per‑row access on tables/views so employees see only their own or their direct reports’ data.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Indexes & Constraints</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="title">Uniqueness & integrity</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">
+                        <ul>
+                            <li>UNIQUE(profile_kpi_assignments.profile_id, kpi_id)</li>
+                            <li>UNIQUE(payout_run_items.evaluation_id) to prevent double‑pay</li>
+                            <li>CHECK total weightage = 100% per profile (enforced in trigger)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="title">Performance indexes</div>
+                    <div class="meta"><span class="badge internal">Internal</span></div>
+                    <div class="desc">
+                        <ul>
+                            <li>employees(manager_id)</li>
+                            <li>employee_kpi_data(employee_id, profile_id, performance_year, performance_month)</li>
+                            <li>kpi_evaluations(kpi_data_id)</li>
+                            <li>employee_evaluations(employee_id, profile_id, performance_year, performance_month, is_paid)</li>
+                            <li>payout_run_items(run_id), payout_runs(status, processed_at)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Frontend Integration Guide</h2>
+            <div class="note">All external functions should be wrapped by your API. The app sets <code>app.user_id</code> per request for auditing.</div>
+            <ul>
+                <li>Monthly Entry: call <strong>upsert_employee_kpi_data</strong> as user types/saves; on submit call <strong>submit_employee_month</strong> (bulk).</li>
+                <li>Supervisor Review: call <strong>add_kpi_review_action</strong> for comment/edit/approve/reject; backend triggers take care of state.</li>
+                <li>Dashboards: read views <strong>v_kpi_evaluation_detail</strong> and <strong>v_employee_performance_summary</strong>.</li>
+                <li>Payouts: preview with <strong>preview_unpaid_approved</strong>; for one‑click runs use <strong>process_payout_run_auto</strong>; for manual runs create run + <strong>process_payout_run</strong>.</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+
+

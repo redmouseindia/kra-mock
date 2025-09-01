@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA Performance Management System - Primary Tables V2 (Simplified)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db transparent;
+        }
+
+        /* Global scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        .navigation {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+        }
+        .navigation a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 15px;
+            padding: 8px 16px;
+            background-color: white;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .navigation a:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        .table-section {
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            grid-column: 1 / -1;
+        }
+        .table-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 0;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+        .table-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .table-header {
+            background-color: #3498db;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .table-content {
+            padding: 16px 20px;
+        }
+        .columns-grid {
+            display: block;
+        }
+        .column-item {
+            background-color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #eaecef;
+        }
+        .column-count {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .note {
+            background: #fff7e6;
+            border: 1px solid #ffe58f;
+            padding: 10px 12px;
+            border-radius: 6px;
+            color: #8c6d1f;
+            font-size: 0.92em;
+            margin-bottom: 12px;
+        }
+    </style>
+    </head>
+<body>
+    <div class="container">
+        <h1>🏢 KRA Performance Management System</h1>
+        <div class="subtitle">Primary Tables V2 (Simplified for Rapid Development)</div>
+
+        <div class="navigation">
+            <a href="primary_tables_v2.html">Primary Tables V2</a>
+            <a href="supporting_tables_v2.html">Supporting Tables V2</a>
+        </div>
+
+        <!-- Core Entities -->
+        <div class="table-section">
+            <h2 class="section-title">Core Entities</h2>
+
+            <div class="table-card">
+                <div class="table-header">employees</div>
+                <div class="table-content">
+                    <div class="note">Includes minimal reporting line for supervisor review (manager_id).</div>
+                    <div class="column-count">13 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">employee_id</div>
+                        <div class="column-item">employee_code</div>
+                        <div class="column-item">first_name</div>
+                        <div class="column-item">last_name</div>
+                        <div class="column-item">email</div>
+                        <div class="column-item">phone</div>
+                        <div class="column-item">manager_id (NULLABLE)</div>
+                        <div class="column-item">department_id (NULLABLE)</div>
+                        <div class="column-item">grade_id (NULLABLE)</div>
+                        <div class="column-item">date_of_joining</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Management -->
+        <div class="table-section">
+            <h2 class="section-title">KPI Management</h2>
+
+            <div class="table-card">
+                <div class="table-header">kpi_master</div>
+                <div class="table-content">
+                    <div class="note">Formula stored inline. No separate formula_types table needed.</div>
+                    <div class="column-count">10 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">kpi_id</div>
+                        <div class="column-item">kpi_name</div>
+                        <div class="column-item">kpi_code</div>
+                        <div class="column-item">kpi_category</div>
+                        <div class="column-item">measurement_unit</div>
+                        <div class="column-item">formula_code ('higher'|'lower'|'equal')</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">kpi_scoring_config</div>
+                <div class="table-content">
+                    <div class="note">Replaces PLIP templates. Defines PLIP scoring and qualification per KPI.</div>
+                    <div class="column-count">8 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">config_id</div>
+                        <div class="column-item">kpi_id</div>
+                        <div class="column-item">min_score_range</div>
+                        <div class="column-item">max_score_range</div>
+                        <div class="column-item">plip_qualify_criteria</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profiles & Assignments -->
+        <div class="table-section">
+            <h2 class="section-title">Profiles & Assignments</h2>
+
+            <div class="table-card">
+                <div class="table-header">performance_profiles</div>
+                <div class="table-content">
+                    <div class="note">Profile-level scoring uses min/max only (no qualify). Base variable pay kept.</div>
+                    <div class="column-count">10 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">profile_id</div>
+                        <div class="column-item">profile_name</div>
+                        <div class="column-item">profile_description (NULLABLE)</div>
+                        <div class="column-item">grade_id (NULLABLE)</div>
+                        <div class="column-item">base_variable_pay</div>
+                        <div class="column-item">profile_min_score_range</div>
+                        <div class="column-item">profile_max_score_range</div>
+                        <div class="column-item">is_active</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">profile_kpi_assignments</div>
+                <div class="table-content">
+                    <div class="note">Maps KPIs to profiles with weightage (used directly by calculator).</div>
+                    <div class="column-count">9 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">assignment_id</div>
+                        <div class="column-item">profile_id</div>
+                        <div class="column-item">kpi_id</div>
+                        <div class="column-item">weightage_percentage</div>
+                        <div class="column-item">is_mandatory</div>
+                        <div class="column-item">display_order</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Data -->
+        <div class="table-section">
+            <h2 class="section-title">Performance Data</h2>
+
+            <div class="table-card">
+                <div class="table-header">employee_kpi_data</div>
+                <div class="table-content">
+                    <div class="note">Captures target/actual per employee/profile/KPI/month with workflow state.</div>
+                    <div class="column-count">16 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">kpi_data_id</div>
+                        <div class="column-item">employee_id</div>
+                        <div class="column-item">profile_id</div>
+                        <div class="column-item">kpi_id</div>
+                        <div class="column-item">performance_year</div>
+                        <div class="column-item">performance_month</div>
+                        <div class="column-item">target_value</div>
+                        <div class="column-item">actual_value</div>
+                        <div class="column-item">achieved_percentage</div>
+                        <div class="column-item">submitted_by (employee_id)</div>
+                        <div class="column-item">submitted_at</div>
+                        <div class="column-item">current_status ('draft'|'submitted'|'under_review'|'approved'|'rejected')</div>
+                        <div class="column-item">last_review_id (NULLABLE)</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">kpi_data_reviews</div>
+                <div class="table-content">
+                    <div class="note">Tracks supervisor review/edit/approval with before/after values and reason.</div>
+                    <div class="column-count">13 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">review_id</div>
+                        <div class="column-item">kpi_data_id</div>
+                        <div class="column-item">reviewer_id (employee_id)</div>
+                        <div class="column-item">action ('comment'|'edit'|'approve'|'reject')</div>
+                        <div class="column-item">prev_target_value (NULLABLE)</div>
+                        <div class="column-item">prev_actual_value (NULLABLE)</div>
+                        <div class="column-item">new_target_value (NULLABLE)</div>
+                        <div class="column-item">new_actual_value (NULLABLE)</div>
+                        <div class="column-item">reason_comment (TEXT)</div>
+                        <div class="column-item">status_after ('under_review'|'approved'|'rejected')</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">kpi_evaluations</div>
+                <div class="table-content">
+                    <div class="note">Stores PLIP score and achieved weightage for each KPI instance.</div>
+                    <div class="column-count">7 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">evaluation_id</div>
+                        <div class="column-item">kpi_data_id</div>
+                        <div class="column-item">plip_score</div>
+                        <div class="column-item">achieved_weightage</div>
+                        <div class="column-item">qualified_flag</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">employee_evaluations</div>
+                <div class="table-content">
+                    <div class="note">Aggregated profile-level results; supports payout tracking.</div>
+                    <div class="column-count">18 columns</div>
+                    <div class="columns-grid">
+                        <div class="column-item">evaluation_id</div>
+                        <div class="column-item">employee_id</div>
+                        <div class="column-item">profile_id</div>
+                        <div class="column-item">performance_year</div>
+                        <div class="column-item">performance_month</div>
+                        <div class="column-item">total_kpis_evaluated</div>
+                        <div class="column-item">total_achieved_weightage</div>
+                        <div class="column-item">overall_achieved_percentage</div>
+                        <div class="column-item">profile_plip_score</div>
+                        <div class="column-item">performance_category</div>
+                        <div class="column-item">base_variable_pay</div>
+                        <div class="column-item">earned_variable_pay</div>
+                        <div class="column-item">pro_rata_percentage</div>
+                        <div class="column-item">final_pro_rated_pay</div>
+                        <div class="column-item">is_paid (BOOLEAN)</div>
+                        <div class="column-item">paid_at (NULLABLE)</div>
+                        <div class="column-item">created_at</div>
+                        <div class="column-item">updated_at</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation" style="margin-top: 20px;">
+            <span style="color:#7f8c8d; font-size:0.95em;">Note: V2 removes currencies, batches, notifications, audit, and other non-essential tables for rapid MVP.</span>
+        </div>
+    </div>
+</body>
+</html>
+
+
